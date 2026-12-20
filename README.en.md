@@ -27,7 +27,11 @@
 
 **FRITZ-Box-Settings** is the overview and control of your FRITZ!Box in Home Assistant. At its core it shows the devices of your home network the way they are listed in the FRITZ!Box, and tracks every device by its **MAC address**. That is why entity ids never change, even when you rename a device in the box; the device name, on the other hand, follows the box. On top of that you get presence, connection data and actions such as blocking a device's internet access. The side panel goes beyond devices: it shows the state of the internet connection with its data volume, the Wi-Fi radios, VPN, port forwardings and a diagnosis; with the integration "FRITZ!Box Telefon" the phone joins in, with call list, answering machine and phone book.
 
-> The integration used to be called "FRITZ!Box Network". The technical name `fritz_box_settings` and the name of the repository stay, so existing installations, entities and automations keep working unchanged.
+> This version uses the new Home Assistant domain `fritz_box_settings`. It is not intended as a direct update of the former `fritzbox_network` integration.
+
+## Important migration note
+
+Changing the domain is a breaking change. Home Assistant treats `fritz_box_settings` as a separate integration. Remove the old `fritzbox_network` entry before installing and configuring FRITZ-Box-Settings. Review automations, scripts and dashboards that use the old service names or entity IDs and adjust them where needed. Back up your Home Assistant configuration first.
 
 The integration works locally with the FRITZ!Box (TR-064). It connects to the internet only for the connection test (see [privacy](#privacy-in-short)). It is an alternative to the device tracking of the core integration "AVM FRITZ!Box Tools", built from the ground up around MAC addresses.
 
