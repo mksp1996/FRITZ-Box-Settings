@@ -216,6 +216,13 @@ async def async_setup_entry(
     for repeater in coordinator.repeaters.values():
         _async_setup_repeater(repeater, entry, async_add_entities)
 
+    gpon = getattr(coordinator, "gpon", None)
+    if gpon is not None:
+        async_add_entities(
+            GponSensor(gpon, entry, key, description)
+            for key, description in GPON_SENSORS.items()
+        )
+
 
 @callback
 def _async_remove_vpn_status(hass: HomeAssistant, entry: FritzNetworkConfigEntry) -> None:
@@ -1402,3 +1409,86 @@ class FritzNetworkRingLastSave(FritzNetworkRingEntity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any]:
         saved = self._manager.last_save or {}
         return {key: saved.get(key) for key in ("file", "cause", "trigger", "bytes", "packets")}
+
+
+# WANFiber / GPON values from the FRITZ!Box TR-064 service.
+GPON_SENSORS = {
+    "rx_power": ("Optische Empfangsleistung (RX)", "mdi:arrow-down-bold-circle-outline", "dBm"),
+    "tx_power": ("Optische Sendeleistung (TX)", "mdi:arrow-up-bold-circle-outline", "dBm"),
+    "rx_power_min": ("RX-Grenzwert Minimum", "mdi:arrow-down-bold", "dBm"),
+    "rx_power_max": ("RX-Grenzwert Maximum", "mdi:arrow-up-bold", "dBm"),
+    "tx_power_min": ("TX-Grenzwert Minimum", "mdi:arrow-down-bold", "dBm"),
+    "tx_power_max": ("TX-Grenzwert Maximum", "mdi:arrow-up-bold", "dBm"),
+    "fiber_mode": ("Glasfasermodus", "mdi:fiber-optic", None),
+    "module_manufacturer": ("SFP-Hersteller", "mdi:factory", None),
+    "module_type": ("SFP-Typ", "mdi:ethernet", None),
+    "module_serial_number": ("SFP-Seriennummer", "mdi:identifier", None),
+    "tx_wavelength": ("Wellenlänge Senderichtung (TX)", "mdi:waveform", "nm"),
+    "rx_wavelength": ("Wellenlänge Empfangsrichtung (RX)", "mdi:waveform", "nm"),
+    "gpon_serial": ("GPON-Seriennummer", "mdi:identifier", None),
+    "onu_id": ("ONU-ID", "mdi:identifier", None),
+    "uni_type": ("UNI-Typ", "mdi:ethernet", None),
+    "gem_port_count": ("GEM-Port-Anzahl", "mdi:lan", "ports"),
+    "pon_id": ("PON-ID", "mdi:identifier", None),
+    "ploam_status": ("PLOAM-Status", "mdi:lan-check", None),
+    "equalization_delay": ("GPON Equalization Delay", "mdi:timer-outline", "Bits"),
+    "gem_ports_upstream": ("GEM-Ports Upstream", "mdi:lan", "ports"),
+    "gem_ports_downstream": ("GEM-Ports Downstream", "mdi:lan", "ports"),
+    "omci_packets_upstream": ("OMCI-Pakete Upstream", "mdi:counter", "packets"),
+    "omci_packets_downstream": ("OMCI-Pakete Downstream", "mdi:counter", "packets"),
+    "fec_upstream": ("FEC Upstream", "mdi:check-network-outline", None),
+    "fec_downstream": ("FEC Downstream", "mdi:check-network-outline", None),
+    "pon_encryption_upstream": ("PON-Verschlüsselung Upstream", "mdi:lock", None),
+    "pon_encryption_downstream": ("PON-Verschlüsselung Downstream", "mdi:lock", None),
+    "bytes_sent": ("Glasfaser Bytes gesendet", "mdi:upload", "B"),
+    "bytes_received": ("Glasfaser Bytes empfangen", "mdi:download", "B"),
+    "packets_sent": ("Glasfaser Pakete gesendet", "mdi:upload-network", "packets"),
+    "packets_received": ("Glasfaser Pakete empfangen", "mdi:download-network", "packets"),
+    "packet_errors_sent": ("Glasfaser Paketfehler gesendet", "mdi:alert-circle-outline", "packets"),
+    "packet_errors_received": ("Glasfaser Paketfehler empfangen", "mdi:alert-circle-outline", "packets"),
+    "packets_multicast": ("Glasfaser Multicast-Pakete", "mdi:lan", "packets"),
+    "connection_rate_down": ("Glasfaser Verbindungsrate Download", "mdi:download", "Gbit/s"),
+    "connection_rate_up": ("Glasfaser Verbindungsrate Upload", "mdi:upload", "Gbit/s"),
+    "best_train_state": ("Glasfaser Trainingsstatus", "mdi:check-network-outline", None),
+    "resyncs": ("Glasfaser Resynchronisierungen", "mdi:sync-alert", "resyncs"),
+    "minutes_in_showtime": ("Glasfaser Showtime-Dauer", "mdi:timer-outline", "min"),
+}
+
+
+class GponSensor(CoordinatorEntity, SensorEntity):
+    """One optional GPON/SFP value from the WANFiber service."""
+
+    _attr_has_entity_name = True
+
+    def __init__(self, coordinator, entry, key: str, description: tuple) -> None:
+        super().__init__(coordinator)
+        self.key = key
+        self._attr_name, self._attr_icon, unit = description
+        self._attr_unique_id = f"{entry.entry_id}_gpon_{key}"
+        self._attr_native_unit_of_measurement = unit
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, entry.runtime_data.serial)},
+            name=entry.title,
+            manufacturer="AVM",
+        )
+
+    @property
+    def available(self) -> bool:
+        return super().available and self.key in self.coordinator.data
+
+    @property
+    def native_value(self):
+        item = self.coordinator.data.get(self.key)
+        if not isinstance(item, dict):
+            return None
+        value = item.get("value")
+        if value is None:
+            return None
+        if self.key in {"connection_rate_down", "connection_rate_up"}:
+            return value / 1_000_000
+        return value
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        item = self.coordinator.data.get(self.key, {})
+        return {"tr064_field": item.get("source") if isinstance(item, dict) else None}

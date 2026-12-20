@@ -232,3 +232,8 @@ FRITZ-Box-Settings is a privately developed, free open-source project provided w
 
 This project is released under the [MIT License](LICENSE).
 Copyright 2026 bertel2020.
+
+
+### GPON / Fiber
+
+The GPON dashboard page shows optical receive/transmit power, SFP/fiber module details, and available GPON identifiers and counters. Availability depends on the FRITZ!Box model and FRITZ!OS version.

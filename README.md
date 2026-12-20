@@ -232,3 +232,8 @@ FRITZ-Box-Settings ist ein privat entwickeltes, kostenloses Open-Source-Projekt 
 
 Dieses Projekt steht unter der [MIT-Lizenz](LICENSE).
 Copyright 2026 bertel2020.
+
+
+### GPON / Glasfaser
+
+Die GPON-Seite im Dashboard zeigt optische Empfangs- und Sendeleistung, SFP- und Glasfasermodul-Informationen sowie verfügbare GPON-Kennungen und Zähler. Die Werte hängen vom FRITZ!Box-Modell und der FRITZ!OS-Version ab.
