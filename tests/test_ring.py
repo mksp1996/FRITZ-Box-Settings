@@ -11,9 +11,9 @@ from homeassistant.util import dt as dt_util
 import pytest
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
-from custom_components.fritzbox_network import pcap
-from custom_components.fritzbox_network.api import FilterRejected
-from custom_components.fritzbox_network.capture import (
+from custom_components.fritz_box_settings import pcap
+from custom_components.fritz_box_settings.api import FilterRejected
+from custom_components.fritz_box_settings.capture import (
     KEY_CAPTURES,
     CaptureManager,
     InvalidFilter,
@@ -22,7 +22,7 @@ from custom_components.fritzbox_network.capture import (
     clean_bpf,
     meta_path,
 )
-from custom_components.fritzbox_network.const import DOMAIN
+from custom_components.fritz_box_settings.const import DOMAIN
 
 STATUS = f"{DOMAIN}/capture/status"
 START = f"{DOMAIN}/capture/start"
@@ -253,7 +253,7 @@ async def test_a_saved_ring_buffer_names_its_trigger_and_packets(hass, fake_clie
 
 async def test_ending_the_ring_buffer_saves_what_it_holds() -> None:
     """The ring buffer never drops what it holds: ending it keeps it as a capture first."""
-    from custom_components.fritzbox_network.capture import CaptureManager
+    from custom_components.fritz_box_settings.capture import CaptureManager
 
     class Writer:
         def status(self):
@@ -549,7 +549,7 @@ async def test_the_ring_buffer_can_be_started_again_at_once(hass, fake_client, e
 async def test_a_ring_buffer_that_gets_nothing_is_logged_once_and_shown(
     hass, fake_client, entry, caplog, monkeypatch
 ):
-    from custom_components.fritzbox_network import capture as module
+    from custom_components.fritz_box_settings import capture as module
 
     monkeypatch.setattr(module, "RING_RETRY_SECONDS", (0.02,))
     tries = []
@@ -842,7 +842,7 @@ async def test_the_old_options_stay_where_they_cannot_be_stored(
 ):
     from homeassistant.config_entries import ConfigEntryState
 
-    from custom_components.fritzbox_network import capture as module
+    from custom_components.fritz_box_settings import capture as module
 
     async def lost(self, data):
         return None  # a write that fails is only logged by the storage
@@ -1020,7 +1020,7 @@ async def test_saving_on_reload_and_stop_is_a_switch_and_moves_out_of_the_option
 
 
 def test_the_names_of_the_interfaces_are_those_of_the_panel():
-    from custom_components.fritzbox_network.interface_names import interface_name
+    from custom_components.fritz_box_settings.interface_names import interface_name
 
     def name(ident, label="x", band=None, language="de", **more):
         return interface_name({"id": ident, "label": label, **more}, band, language)
@@ -1105,7 +1105,7 @@ async def test_a_discarded_ring_buffer_ends_without_a_file(
 async def test_the_box_and_the_repeaters_have_an_address_for_the_packet_filter(
     hass, hass_ws_client, fake_client, entry
 ):
-    from custom_components.fritzbox_network.websocket_api import build_topology
+    from custom_components.fritz_box_settings.websocket_api import build_topology
 
     await _setup(hass, entry)
     nodes = build_topology(hass, entry.runtime_data)["nodes"]

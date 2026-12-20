@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-COMPONENT = Path(__file__).parent.parent / "custom_components" / "fritzbox_network"
+COMPONENT = Path(__file__).parent.parent / "custom_components" / "fritz_box_settings"
 
 
 def test_every_icon_belongs_to_a_translated_entity():

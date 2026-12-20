@@ -11,15 +11,15 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 import pytest
 
-from custom_components.fritzbox_network.capture import (
+from custom_components.fritz_box_settings.capture import (
     FILE_RE,
     KEY_CAPTURES,
     CaptureManager,
     RepeaterClient,
     curate_repeater_interfaces,
 )
-from custom_components.fritzbox_network.const import DOMAIN
-from custom_components.fritzbox_network.models import WifiNetwork
+from custom_components.fritz_box_settings.const import DOMAIN
+from custom_components.fritz_box_settings.models import WifiNetwork
 
 from .conftest import REPEATER
 
@@ -106,7 +106,7 @@ def _guest_init(self, *args, **kwargs):
 @pytest.fixture(autouse=True)
 def repeater_client():
     FakeRepeater.instances = []
-    with patch("custom_components.fritzbox_network.repeater.FritzNetworkClient", FakeRepeater):
+    with patch("custom_components.fritz_box_settings.repeater.FritzNetworkClient", FakeRepeater):
         yield FakeRepeater
 
 

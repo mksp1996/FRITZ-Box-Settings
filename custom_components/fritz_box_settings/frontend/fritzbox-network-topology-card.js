@@ -18,7 +18,7 @@ import {
 import { vpnModel } from "./panel-vpn.js";
 import { routesModel } from "./panel-routes.js";
 
-const INTEGRATION = "fritzbox_network";
+const INTEGRATION = "fritz_box_settings";
 const PANEL_PATH = "/fritzbox-network";
 
 const TEXT = {

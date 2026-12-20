@@ -1,7 +1,7 @@
 """Which band a Wi-Fi access point of the box carries, found by the devices on it."""
 
-from custom_components.fritzbox_network import capture as capture_module
-from custom_components.fritzbox_network.const import DOMAIN
+from custom_components.fritz_box_settings import capture as capture_module
+from custom_components.fritz_box_settings.const import DOMAIN
 
 from .test_pcap import _dns, _file, _frame, _udp
 

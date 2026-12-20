@@ -1,8 +1,8 @@
 """The course of CPU load, temperature and RAM: the day from the box, week and month recorded."""
 
-from custom_components.fritzbox_network.api import parse_utilization_series
-from custom_components.fritzbox_network.const import DOMAIN
-from custom_components.fritzbox_network.utilization import (
+from custom_components.fritz_box_settings.api import parse_utilization_series
+from custom_components.fritz_box_settings.const import DOMAIN
+from custom_components.fritz_box_settings.utilization import (
     RANGES,
     UtilizationMonitor,
     day_points,

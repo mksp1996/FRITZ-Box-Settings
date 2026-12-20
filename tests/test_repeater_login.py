@@ -9,11 +9,11 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.setup import async_setup_component
 import pytest
 
-from custom_components.fritzbox_network.capture import KEY_CAPTURES
-from custom_components.fritzbox_network.const import DOMAIN
-from custom_components.fritzbox_network.diagnostics import async_get_config_entry_diagnostics
-from custom_components.fritzbox_network.repairs import RepeaterLoginFlow, async_create_fix_flow
-from custom_components.fritzbox_network.repeater import repeater_issue_id, try_repeater_login
+from custom_components.fritz_box_settings.capture import KEY_CAPTURES
+from custom_components.fritz_box_settings.const import DOMAIN
+from custom_components.fritz_box_settings.diagnostics import async_get_config_entry_diagnostics
+from custom_components.fritz_box_settings.repairs import RepeaterLoginFlow, async_create_fix_flow
+from custom_components.fritz_box_settings.repeater import repeater_issue_id, try_repeater_login
 
 from .conftest import REPEATER
 from .test_repeater import FakeRepeater, _setup, _with_repeater
@@ -48,7 +48,7 @@ class OwnPassword(FakeRepeater):
 def repeater_client():
     FakeRepeater.instances.clear()
     OwnPassword.accepts, OwnPassword.listed, OwnPassword.tried = (None, "own"), None, []
-    with patch("custom_components.fritzbox_network.repeater.FritzNetworkClient", OwnPassword):
+    with patch("custom_components.fritz_box_settings.repeater.FritzNetworkClient", OwnPassword):
         yield OwnPassword
 
 

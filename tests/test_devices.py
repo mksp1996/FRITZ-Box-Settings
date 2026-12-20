@@ -14,9 +14,9 @@ from pytest_homeassistant_custom_component.common import (
     mock_restore_cache_with_extra_data,
 )
 
-from custom_components.fritzbox_network import async_remove_config_entry_device
-from custom_components.fritzbox_network.const import CONF_HIDDEN_MACS, MESH_KEEP_POLLS
-from custom_components.fritzbox_network.diagnostics import async_get_config_entry_diagnostics
+from custom_components.fritz_box_settings import async_remove_config_entry_device
+from custom_components.fritz_box_settings.const import CONF_HIDDEN_MACS, MESH_KEEP_POLLS
+from custom_components.fritz_box_settings.diagnostics import async_get_config_entry_diagnostics
 
 from .conftest import BOX, LAN, OFFLINE, REPEATER, WLAN
 
@@ -83,7 +83,7 @@ async def test_remove_by_hand(hass, fake_client, entry):
     await _setup(hass, entry)
 
     assert not await async_remove_config_entry_device(hass, entry, _device(hass, entry, WLAN))
-    [box] = dr.async_get(hass).async_get_devices(identifiers={("fritzbox_network", "SERIAL1")})
+    [box] = dr.async_get(hass).async_get_devices(identifiers={("fritz_box_settings", "SERIAL1")})
     assert not await async_remove_config_entry_device(hass, entry, box)
 
     offline = _device(hass, entry, OFFLINE)
@@ -116,7 +116,7 @@ async def test_without_write_rights_no_switches(hass, fake_client, entry):
     assert hass.states.get("device_tracker.fritz_020000000003")
     assert hass.states.get("switch.fritz_020000000003_internet_access") is None
     assert ir.async_get(hass).async_get_issue(
-        "fritzbox_network", f"missing_rights_{entry.entry_id}"
+        "fritz_box_settings", f"missing_rights_{entry.entry_id}"
     )
 
 
@@ -230,7 +230,7 @@ async def test_box_and_repeater_count_their_devices(hass, fake_client, entry):
     assert int(repeater.state) == 1
 
     devices = dr.async_get(hass)
-    [node_device] = devices.async_get_devices(identifiers={("fritzbox_network", REPEATER)})
+    [node_device] = devices.async_get_devices(identifiers={("fritz_box_settings", REPEATER)})
     assert node_device == _device(hass, entry, REPEATER)
     assert node_device.model == "FRITZ!Repeater 1200 AX" and node_device.sw_version == "268.08.20"
     assert node_device.name == "repeater"
@@ -313,7 +313,7 @@ async def test_removing_the_integration_deletes_what_it_kept(hass, fake_client, 
     kept = Path(hass.config.path("fritzbox_captures")) / entry.entry_id
     kept.mkdir(parents=True)
     (kept / "1lan_20261113-120000.pcap").write_bytes(b"x")
-    store = Store(hass, 1, f"fritzbox_network.history.{entry.entry_id}")
+    store = Store(hass, 1, f"fritz_box_settings.history.{entry.entry_id}")
     await store.async_save({"a": 1})
     assert await store.async_load() == {"a": 1}
 
@@ -321,7 +321,7 @@ async def test_removing_the_integration_deletes_what_it_kept(hass, fake_client, 
     await hass.async_block_till_done()
 
     assert not kept.exists()
-    assert await Store(hass, 1, f"fritzbox_network.history.{entry.entry_id}").async_load() is None
+    assert await Store(hass, 1, f"fritz_box_settings.history.{entry.entry_id}").async_load() is None
 
 
 async def test_link_sensors_exist_only_for_devices_with_a_connection(hass, fake_client, entry):
@@ -409,7 +409,7 @@ async def test_box_diagnostic_sensors_are_off_by_default_and_report_failures(
     coordinator = await _setup(hass, entry)
     registry = er.async_get(hass)
     ids = {
-        key: registry.async_get_entity_id("sensor", "fritzbox_network", f"SERIAL1_{key}")
+        key: registry.async_get_entity_id("sensor", "fritz_box_settings", f"SERIAL1_{key}")
         for key in ("last_update", "failed_polls", "mesh_status")
     }
     assert all(ids.values())
@@ -437,7 +437,7 @@ async def test_box_diagnostic_sensors_are_off_by_default_and_report_failures(
 
 
 async def test_new_device_fires_an_event_but_not_at_startup(hass, fake_client, entry):
-    events = async_capture_events(hass, "fritzbox_network_new_device")
+    events = async_capture_events(hass, "fritz_box_settings_new_device")
     coordinator = await _setup(hass, entry)
     assert events == []
 
@@ -520,7 +520,7 @@ async def test_no_access_profile_select_without_profiles_or_rights(hass, fake_cl
     await _setup(hass, entry)
     assert (
         er.async_get(hass).async_get_entity_id(
-            "select", "fritzbox_network", f"{WLAN}_access_profile"
+            "select", "fritz_box_settings", f"{WLAN}_access_profile"
         )
         is None
     )
@@ -559,7 +559,7 @@ async def test_auto_wake_on_lan_switch_reads_and_sets_the_box(hass, fake_client,
     # a device known to sit on Wi-Fi has no such switch
     assert (
         er.async_get(hass).async_get_entity_id(
-            "switch", "fritzbox_network", f"{WLAN}_auto_wake_on_lan"
+            "switch", "fritz_box_settings", f"{WLAN}_auto_wake_on_lan"
         )
         is None
     )
@@ -582,7 +582,7 @@ async def test_auto_wake_on_lan_is_unavailable_when_the_box_does_not_answer(
 
 
 async def test_roaming_fires_once_after_the_new_access_point_held(hass, fake_client, entry):
-    events = async_capture_events(hass, "fritzbox_network_device_roamed")
+    events = async_capture_events(hass, "fritz_box_settings_device_roamed")
     coordinator = await _setup(hass, entry)
     link = fake_client.mesh.links[WLAN]
     old_ap = link.ap_mac
@@ -604,7 +604,7 @@ async def test_roaming_fires_once_after_the_new_access_point_held(hass, fake_cli
 
 
 async def test_a_device_that_flaps_between_access_points_does_not_roam(hass, fake_client, entry):
-    events = async_capture_events(hass, "fritzbox_network_device_roamed")
+    events = async_capture_events(hass, "fritz_box_settings_device_roamed")
     coordinator = await _setup(hass, entry)
     link = fake_client.mesh.links[WLAN]
 
@@ -621,14 +621,14 @@ async def test_radio_sensors_of_an_access_point(hass, fake_client, entry):
     registry = er.async_get(hass)
     ids = {
         key: registry.async_get_entity_id(
-            "sensor", "fritzbox_network", f"SERIAL1_{BOX}_{key}_2_4ghz"
+            "sensor", "fritz_box_settings", f"SERIAL1_{BOX}_{key}_2_4ghz"
         )
         for key in ("radio_channel", "radio_utilization", "radio_noise")
     }
     assert all(ids.values())
     assert all(registry.async_get(i).disabled_by for i in ids.values())
     assert registry.async_get_entity_id(
-        "sensor", "fritzbox_network", f"SERIAL1_{BOX}_radio_noise_5ghz"
+        "sensor", "fritz_box_settings", f"SERIAL1_{BOX}_radio_noise_5ghz"
     )
 
     for entity_id in ids.values():
@@ -729,7 +729,7 @@ async def test_wake_on_lan_for_wifi_devices_is_an_option(hass, fake_client, entr
 async def test_unique_ids_from_before_they_carried_the_box_are_renamed_in_place(
     hass, fake_client, entry
 ):
-    from custom_components.fritzbox_network.models import (
+    from custom_components.fritz_box_settings.models import (
         client_uid,
         legacy_client_uid,
         split_client_uid,
@@ -744,12 +744,12 @@ async def test_unique_ids_from_before_they_carried_the_box_are_renamed_in_place(
     }
     made = {
         domain: registry.async_get_or_create(
-            domain, "fritzbox_network", uid, config_entry=entry, suggested_object_id=f"old_{domain}"
+            domain, "fritz_box_settings", uid, config_entry=entry, suggested_object_id=f"old_{domain}"
         ).entity_id
         for domain, uid in old.items()
     }
     box_level = registry.async_get_or_create(
-        "sensor", "fritzbox_network", "SERIAL1_internet_download", config_entry=entry
+        "sensor", "fritz_box_settings", "SERIAL1_internet_download", config_entry=entry
     )
 
     await hass.config_entries.async_setup(entry.entry_id)
@@ -794,7 +794,7 @@ async def test_with_tracking_turned_off_there_are_no_trackers_and_the_old_ones_g
 
 
 def test_a_tracker_is_on_by_default_whatever_home_assistant_does_for_scanner_entities():
-    from custom_components.fritzbox_network.device_tracker import FritzNetworkTracker
+    from custom_components.fritz_box_settings.device_tracker import FritzNetworkTracker
 
     # Home Assistant 2026.11 turns scanner entities off by default; ours must not be
     assert FritzNetworkTracker.entity_registry_enabled_default.fget(object()) is True

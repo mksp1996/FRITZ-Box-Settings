@@ -4,7 +4,7 @@ import struct
 
 import pytest
 
-from custom_components.fritzbox_network import pcap
+from custom_components.fritz_box_settings import pcap
 
 MAC_A = bytes.fromhex("020000000001")
 MAC_B = bytes.fromhex("020000000002")

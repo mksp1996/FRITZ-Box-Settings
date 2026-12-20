@@ -3,8 +3,8 @@
 from datetime import date, timedelta
 from unittest.mock import MagicMock
 
-from custom_components.fritzbox_network.const import TRAFFIC_DAYS
-from custom_components.fritzbox_network.history import DeviceHistory
+from custom_components.fritz_box_settings.const import TRAFFIC_DAYS
+from custom_components.fritz_box_settings.history import DeviceHistory
 
 NOW = 1_800_000_000.0
 MAC = "aa:bb:cc:dd:ee:01"
@@ -67,13 +67,13 @@ async def test_the_history_is_kept_by_the_coordinator_and_served(
     client = await hass_ws_client(hass)
 
     await client.send_json_auto_id(
-        {"type": "fritzbox_network/history/summary", "entry_id": entry.entry_id}
+        {"type": "fritz_box_settings/history/summary", "entry_id": entry.entry_id}
     )
     summary = (await client.receive_json())["result"]["devices"]
     assert mac in summary and len(summary[mac]["online"]) == 24
 
     await client.send_json_auto_id(
-        {"type": "fritzbox_network/history/device", "entry_id": entry.entry_id, "mac": mac}
+        {"type": "fritz_box_settings/history/device", "entry_id": entry.entry_id, "mac": mac}
     )
     result = (await client.receive_json())["result"]
     assert len(result["day"]) == 1
@@ -104,7 +104,7 @@ def test_only_the_last_year_of_traffic_is_kept():
 
 
 def test_the_mesh_reads_the_bytes_counted_per_device():
-    from custom_components.fritzbox_network.models import parse_mesh
+    from custom_components.fritz_box_settings.models import parse_mesh
 
     mesh = parse_mesh(
         '{"nodes":[{"uid":"n1","device_mac_address":"AA:BB:CC:DD:EE:01",'
@@ -221,7 +221,7 @@ async def test_the_history_commands_need_an_administrator(
         ("vpn/history", {}),
     ):
         await client.send_json_auto_id(
-            {"type": f"fritzbox_network/{command}", "entry_id": entry.entry_id, **extra}
+            {"type": f"fritz_box_settings/{command}", "entry_id": entry.entry_id, **extra}
         )
         result = await client.receive_json()
         assert result["error"]["code"] == "unauthorized", command

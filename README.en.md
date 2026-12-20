@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/bertel2020/HA-fritzbox_network/main/custom_components/fritzbox_network/brand/logo.png" alt="FRITZ!Box Cockpit" width="160">
+  <img src="https://raw.githubusercontent.com/mksp1996/FRITZ-Box-Settings/main/custom_components/fritz_box_settings/brand/logo.png" alt="FRITZ-Box-Settings" width="160">
 </p>
 
-<h1 align="center">FRITZ!Box Cockpit</h1>
+<h1 align="center">FRITZ-Box-Settings</h1>
 
 <p align="center">
   Your FRITZ!Box in Home Assistant at a glance: devices tracked by MAC address (stable entity ids), plus internet, Wi-Fi, VPN, diagnosis and, with "FRITZ!Box Telefon", the phone, in a side panel and dashboard cards.
@@ -11,10 +11,10 @@
 <p align="center">
   <a href="https://github.com/hacs/integration"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5.svg" alt="HACS Custom"></a>
   <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Home%20Assistant-Custom%20Integration-18BCF2.svg?logo=home-assistant&logoColor=white" alt="Home Assistant"></a>
-  <a href="https://github.com/bertel2020/HA-fritzbox_network/releases"><img src="https://img.shields.io/github/v/release/bertel2020/HA-fritzbox_network?sort=semver&include_prereleases" alt="Release"></a>
-  <a href="https://github.com/bertel2020/HA-fritzbox_network/actions/workflows/tests.yml"><img src="https://github.com/bertel2020/HA-fritzbox_network/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
-  <a href="https://github.com/bertel2020/HA-fritzbox_network/actions/workflows/hassfest.yml"><img src="https://github.com/bertel2020/HA-fritzbox_network/actions/workflows/hassfest.yml/badge.svg" alt="Hassfest"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/bertel2020/HA-fritzbox_network" alt="License"></a>
+  <a href="https://github.com/mksp1996/FRITZ-Box-Settings/releases"><img src="https://img.shields.io/github/v/release/mksp1996/FRITZ-Box-Settings?sort=semver&include_prereleases" alt="Release"></a>
+  <a href="https://github.com/mksp1996/FRITZ-Box-Settings/actions/workflows/tests.yml"><img src="https://github.com/mksp1996/FRITZ-Box-Settings/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <a href="https://github.com/mksp1996/FRITZ-Box-Settings/actions/workflows/hassfest.yml"><img src="https://github.com/mksp1996/FRITZ-Box-Settings/actions/workflows/hassfest.yml/badge.svg" alt="Hassfest"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/mksp1996/FRITZ-Box-Settings" alt="License"></a>
 </p>
 
 <p align="center">
@@ -25,9 +25,9 @@
 
 <p align="center"><em><a href="README.md">Deutsche Version</a></em></p>
 
-**FRITZ!Box Cockpit** is the overview and control of your FRITZ!Box in Home Assistant. At its core it shows the devices of your home network the way they are listed in the FRITZ!Box, and tracks every device by its **MAC address**. That is why entity ids never change, even when you rename a device in the box; the device name, on the other hand, follows the box. On top of that you get presence, connection data and actions such as blocking a device's internet access. The side panel goes beyond devices: it shows the state of the internet connection with its data volume, the Wi-Fi radios, VPN, port forwardings and a diagnosis; with the integration "FRITZ!Box Telefon" the phone joins in, with call list, answering machine and phone book.
+**FRITZ-Box-Settings** is the overview and control of your FRITZ!Box in Home Assistant. At its core it shows the devices of your home network the way they are listed in the FRITZ!Box, and tracks every device by its **MAC address**. That is why entity ids never change, even when you rename a device in the box; the device name, on the other hand, follows the box. On top of that you get presence, connection data and actions such as blocking a device's internet access. The side panel goes beyond devices: it shows the state of the internet connection with its data volume, the Wi-Fi radios, VPN, port forwardings and a diagnosis; with the integration "FRITZ!Box Telefon" the phone joins in, with call list, answering machine and phone book.
 
-> The integration used to be called "FRITZ!Box Network". The technical name `fritzbox_network` and the name of the repository stay, so existing installations, entities and automations keep working unchanged.
+> The integration used to be called "FRITZ!Box Network". The technical name `fritz_box_settings` and the name of the repository stay, so existing installations, entities and automations keep working unchanged.
 
 The integration works locally with the FRITZ!Box (TR-064). It connects to the internet only for the connection test (see [privacy](#privacy-in-short)). It is an alternative to the device tracking of the core integration "AVM FRITZ!Box Tools", built from the ground up around MAC addresses.
 
@@ -164,7 +164,7 @@ More on the page about the [ring buffer](docs/RINGBUFFER.md).
 - **Connection data per device**: IP address, LAN or Wi-Fi, access point, "online since" and "last online". Optional (off by default): signal strength, link rate (download/upload), Wi-Fi band and network name; guest devices get a guest network flag.
 - **Actions**: Block and allow the internet access per device, Wake on LAN. On the device page of the panel you also set, change or remove the **fixed IPv4 address** of a device in the box.
 - **Capture and ring buffer**: Record the traffic of the box or a controlled repeater and analyse it in the panel. The [ring buffer](docs/RINGBUFFER.md) keeps only the last minutes, like a dashcam, and saves them on a click or a trigger; a packet filter (syntax of tcpdump) lets only what matches through. You search the devices there by name, IP or MAC; the analysis names the other ends as far as the file tells. Menu and overview show what is recording.
-- **Automations**: Actions such as `fritzbox_network.capture` (start a capture) and `fritzbox_network.ring_save` (save the ring buffer), and three blueprints (new device, internet schedule, save the ring buffer on an event).
+- **Automations**: Actions such as `fritz_box_settings.capture` (start a capture) and `fritz_box_settings.ring_save` (save the ring buffer), and three blueprints (new device, internet schedule, save the ring buffer on an event).
 - **The box itself**: Restart and reconnect, uptime, CPU temperature, CPU and RAM load (with a course for day, week and month in the panel), install firmware, switch Wi-Fi networks and the guest Wi-Fi (with QR code and setting the password), switch port forwardings, discovery on the network. The buttons, CPU and RAM values, the QR code and the port forwarding switches are off by default. Repeaters can be chosen for control in the options (with guest Wi-Fi and QR code too); which areas get switches is set there as well. It replaces the core integration "FRITZ!Box Tools" except for telephony; the guide has the details.
 - **Side panel** (administrators only): An overview of what stands out and a search over devices, pages and actions; the whole network as a list or a network map, with status filters, search, grouping by access point, radio data, a detail page per device with its connection path and all actions, groups through labels, an internet page (connection, load, DSL line quality, port forwardings), a VPN page (switch WireGuard connections on and off), the static routes of the box (view, switch, add, delete), pages for Wi-Fi, addresses (with DHCP range and export) and the box (course, connection test, event log, capture), with "FRITZ!Box Telefon" the phone, bulk clean-up of long-offline devices and the device filter with a preview.
 - **Dashboard cards**: The topology card (devices by access point at a glance, a tap opens the side panel), a Wi-Fi card (channel, load and noise per radio), a devices card (chosen devices with block/allow internet), a VPN card (WireGuard connections with a switch) and a routes card (static routes with gateway and a switch).
@@ -175,9 +175,9 @@ More on the page about the [ring buffer](docs/RINGBUFFER.md).
 
 ## How it differs from "AVM FRITZ!Box Tools"
 
-The core integration and FRITZ!Box Cockpit both talk TR-064 to the box. The differences:
+The core integration and FRITZ-Box-Settings both talk TR-064 to the box. The differences:
 
-| | Core "FRITZ!Box Tools" | FRITZ!Box Cockpit |
+| | Core "FRITZ!Box Tools" | FRITZ-Box-Settings |
 | --- | --- | --- |
 | Devices | Entity IDs follow the device name | Devices by MAC address, entity IDs stay when you rename |
 | Interface | Entities and the standard dashboard | Side panel (overview, network map, internet, VPN, routes, addresses, diagnosis) and dashboard cards |
@@ -193,11 +193,11 @@ Both can run side by side, but then every device exists twice; to switch, let th
 1. **Prepare the FRITZ!Box**: Enable TR-064 (*Home Network → Network → Network Settings → "Allow access for applications"*) and create a dedicated user with the right "FRITZ!Box settings" (*System → FRITZ!Box Users*).
 2. **Install**: Open the integration in HACS with the button, download it and restart Home Assistant.
 
-   [![Open the HACS repository in My Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=bertel2020&repository=HA-fritzbox_network&category=integration)
+   [![Open the HACS repository in My Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=mksp1996&repository=FRITZ-Box-Settings&category=integration)
 
-3. **Add the integration**: *Settings → Devices & services → Add integration → FRITZ!Box Cockpit* or with the button.
+3. **Add the integration**: *Settings → Devices & services → Add integration → FRITZ-Box-Settings* or with the button.
 
-   [![Add FRITZ!Box Cockpit to My Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=fritzbox_network)
+   [![Add FRITZ-Box-Settings to My Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=fritz_box_settings)
 
 **Home Assistant 2026.8 or newer** is required. Everything else (manual installation, options, entities, troubleshooting) is covered in the [user guide](docs/USER-GUIDE.md).
 
@@ -222,7 +222,7 @@ See [CHANGELOG.en.md](CHANGELOG.en.md).
 
 ## Disclaimer
 
-FRITZ!Box Cockpit is a privately developed, free open-source project provided without warranty. Use is at your own risk. The integration can change settings in the FRITZ!Box (for example block a device's internet access). It is an unofficial project and not affiliated with AVM; FRITZ! and FRITZ!Box are trademarks of their owners (see [trademark notice](docs/USER-GUIDE.md#trademark-notice)).
+FRITZ-Box-Settings is a privately developed, free open-source project provided without warranty. Use is at your own risk. The integration can change settings in the FRITZ!Box (for example block a device's internet access). It is an unofficial project and not affiliated with AVM; FRITZ! and FRITZ!Box are trademarks of their owners (see [trademark notice](docs/USER-GUIDE.md#trademark-notice)).
 
 ## License
 

@@ -2,7 +2,7 @@
 
 from dataclasses import replace
 
-from custom_components.fritzbox_network.filters import select_hosts
+from custom_components.fritz_box_settings.filters import select_hosts
 
 from .conftest import BOX, LAN, REPEATER, WLAN
 

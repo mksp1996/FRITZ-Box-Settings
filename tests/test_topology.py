@@ -5,11 +5,11 @@ from dataclasses import replace
 
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
-from custom_components.fritzbox_network.const import DOMAIN
+from custom_components.fritz_box_settings.const import DOMAIN
 
 from .conftest import BOX, LAN, REPEATER, WLAN
 
-COMMAND = "fritzbox_network/subscribe_topology"
+COMMAND = "fritz_box_settings/subscribe_topology"
 
 
 async def _setup(hass, entry):
@@ -191,14 +191,14 @@ async def test_topology_of_an_unknown_entry_is_an_error(hass, hass_ws_client, fa
 
 
 def test_the_card_is_shipped_with_the_integration():
-    from custom_components.fritzbox_network.panel import CARD_FILE, FRONTEND_DIR
+    from custom_components.fritz_box_settings.panel import CARD_FILE, FRONTEND_DIR
 
     assert CARD_FILE.is_file() and CARD_FILE.parent == FRONTEND_DIR
     assert (FRONTEND_DIR / "shared.js").is_file()
 
 
 def test_the_frontend_version_follows_every_file(tmp_path, monkeypatch):
-    from custom_components.fritzbox_network import panel
+    from custom_components.fritz_box_settings import panel
 
     (tmp_path / "a.js").write_text("one")
     monkeypatch.setattr(panel, "FRONTEND_DIR", tmp_path)
@@ -317,7 +317,7 @@ async def test_entries_lists_the_boxes(hass, hass_ws_client, fake_client, entry)
     await _setup(hass, entry)
     client = await hass_ws_client(hass)
 
-    await client.send_json_auto_id({"type": "fritzbox_network/entries"})
+    await client.send_json_auto_id({"type": "fritz_box_settings/entries"})
     result = await client.receive_json()
 
     assert result["success"]
@@ -331,7 +331,7 @@ async def test_entries_needs_an_administrator(
     hass_admin_user.groups = []
     client = await hass_ws_client(hass)
 
-    await client.send_json_auto_id({"type": "fritzbox_network/entries"})
+    await client.send_json_auto_id({"type": "fritz_box_settings/entries"})
     result = await client.receive_json()
 
     assert not result["success"]
@@ -442,17 +442,17 @@ async def test_a_repeater_the_box_stops_listing_is_counted_and_a_repair_after_a_
     issue = f"mesh_repeater_lost_{entry.entry_id}"
     registry = ir.async_get(hass)
     # not at once: a repeater that restarts is gone for a few minutes
-    assert registry.async_get_issue("fritzbox_network", issue) is None
+    assert registry.async_get_issue("fritz_box_settings", issue) is None
 
     coordinator.repeaters_lost_since[REPEATER] = dt_util.utcnow() - timedelta(minutes=11)
     await coordinator.async_refresh()
     await hass.async_block_till_done()
-    assert registry.async_get_issue("fritzbox_network", issue) is not None
+    assert registry.async_get_issue("fritz_box_settings", issue) is not None
 
     fake_client.mesh.nodes = nodes
     await coordinator.async_refresh()
     await hass.async_block_till_done()
-    assert registry.async_get_issue("fritzbox_network", issue) is None
+    assert registry.async_get_issue("fritz_box_settings", issue) is None
     assert coordinator.repeaters_lost_since == {}
 
 

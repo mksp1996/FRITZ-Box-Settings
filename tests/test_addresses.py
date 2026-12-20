@@ -2,9 +2,9 @@
 
 from unittest.mock import MagicMock
 
-from custom_components.fritzbox_network.addresses import AddressNotes, empty_notes
-from custom_components.fritzbox_network.const import DOMAIN
-from custom_components.fritzbox_network.models import check_address_range, parse_network
+from custom_components.fritz_box_settings.addresses import AddressNotes, empty_notes
+from custom_components.fritz_box_settings.const import DOMAIN
+from custom_components.fritz_box_settings.models import check_address_range, parse_network
 
 from .conftest import BOX, LAN
 
@@ -73,7 +73,7 @@ async def test_the_overview_has_the_devices_the_filters_leave_out(
 ):
     from dataclasses import replace
 
-    from custom_components.fritzbox_network.const import CONF_HIDDEN_MACS
+    from custom_components.fritz_box_settings.const import CONF_HIDDEN_MACS
 
     old = "02:00:00:00:00:f3"
     fake_client.hosts = [
@@ -100,7 +100,7 @@ async def test_a_hidden_repeater_is_not_among_the_other_devices(
 ):
     from dataclasses import replace
 
-    from custom_components.fritzbox_network.const import CONF_HIDDEN_MACS
+    from custom_components.fritz_box_settings.const import CONF_HIDDEN_MACS
 
     from .conftest import REPEATER
 

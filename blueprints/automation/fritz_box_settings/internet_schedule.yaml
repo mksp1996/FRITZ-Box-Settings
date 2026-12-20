@@ -1,5 +1,5 @@
 blueprint:
-  name: FRITZ!Box Cockpit – internet access schedule
+  name: FRITZ-Box-Settings – internet access schedule
   description: >-
     Blocks the internet access of devices at one time and allows it again at
     another, for example for a child's tablet at night. Needs the right
@@ -9,7 +9,7 @@ blueprint:
     blocked period leaves the access as it is.
   domain: automation
   author: bertel2020
-  source_url: https://github.com/bertel2020/HA-fritzbox_network/blob/main/blueprints/automation/fritzbox_network/internet_schedule.yaml
+  source_url: https://github.com/mksp1996/FRITZ-Box-Settings/blob/main/blueprints/automation/fritz_box_settings/internet_schedule.yaml
   homeassistant:
     min_version: "2024.10.0"
   input:
@@ -22,7 +22,7 @@ blueprint:
       selector:
         entity:
           domain: switch
-          integration: fritzbox_network
+          integration: fritz_box_settings
           multiple: true
     group:
       name: Group (label)
@@ -68,7 +68,7 @@ variables:
   # the chosen switches and every "Internet access" switch with the label, once each
   switches: >-
     {% set labelled = label_entities(group_label) if group_label else [] %}
-    {{ (device_switches + (labelled | select('in', integration_entities('fritzbox_network')) | select('match', 'switch\\.') | list)) | unique | list }}
+    {{ (device_switches + (labelled | select('in', integration_entities('fritz_box_settings')) | select('match', 'switch\\.') | list)) | unique | list }}
 
 triggers:
   - trigger: time

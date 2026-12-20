@@ -7,11 +7,11 @@ from unittest.mock import MagicMock, patch
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 import pytest
 
-from custom_components.fritzbox_network.api import FritzNetworkClient
-from custom_components.fritzbox_network.const import DOMAIN
-from custom_components.fritzbox_network.routes import RouteRefused, home_network, validate_route
+from custom_components.fritz_box_settings.api import FritzNetworkClient
+from custom_components.fritz_box_settings.const import DOMAIN
+from custom_components.fritz_box_settings.routes import RouteRefused, home_network, validate_route
 
-SWITCH = "fritzbox_network/routes/switch"
+SWITCH = "fritz_box_settings/routes/switch"
 
 
 def _route(network, destination, mask, gateway, enabled):
@@ -170,8 +170,8 @@ def test_the_client_sends_the_four_parts_that_name_a_route_with_the_switch():
 # adding and deleting
 
 HOME = (ipaddress.IPv4Network("192.168.178.0/24"), ipaddress.IPv4Address("192.168.178.1"))
-ADD = "fritzbox_network/routes/add"
-DELETE = "fritzbox_network/routes/delete"
+ADD = "fritz_box_settings/routes/add"
+DELETE = "fritz_box_settings/routes/delete"
 
 
 @pytest.mark.parametrize(
@@ -353,7 +353,7 @@ async def test_the_list_names_the_home_network_for_the_checks_of_the_panel(
     client = await hass_ws_client(hass)
 
     await client.send_json_auto_id(
-        {"type": "fritzbox_network/routes/list", "entry_id": entry.entry_id}
+        {"type": "fritz_box_settings/routes/list", "entry_id": entry.entry_id}
     )
     result = (await client.receive_json())["result"]
 

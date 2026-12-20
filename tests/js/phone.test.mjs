@@ -53,7 +53,7 @@ globalThis.HTMLElement = class {
 globalThis.CSS = { escape: (s) => String(s) };
 globalThis.document = { addEventListener() {}, removeEventListener() {} };
 
-const base = "../../custom_components/fritzbox_network/frontend/";
+const base = "../../custom_components/fritz_box_settings/frontend/";
 const panel = await import(`${base}fritzbox-network-panel.js`);
 const texts = await import(`${base}texts.js`);
 const shared = await import(`${base}shared.js`);
@@ -92,7 +92,7 @@ const st = (state, attributes = {}) => ({ state: String(state), attributes, last
 
 function makeHass({ phone = true, privacy = false, extra = {}, states: over = {} } = {}) {
   const entities = {
-    "sensor.fritz_network_cpu": { platform: "fritzbox_network", device_id: "dnet" },
+    "sensor.fritz_network_cpu": { platform: "fritz_box_settings", device_id: "dnet" },
   };
   const states = {};
   const add = (id, tk, state, device = "dph1") => {
@@ -114,10 +114,10 @@ function makeHass({ phone = true, privacy = false, extra = {}, states: over = {}
   Object.assign(states, { "media_player.kueche": st("idle", { friendly_name: "Küche" }) }, over);
   return {
     language: "de",
-    config: { components: phone ? ["fritzbox_network", "fritzbox_phone"] : ["fritzbox_network"] },
+    config: { components: phone ? ["fritz_box_settings", "fritzbox_phone"] : ["fritz_box_settings"] },
     entities,
     devices: {
-      dnet: { id: "dnet", config_entries: ["e1"], identifiers: [["fritzbox_network", "SER123"]], serial_number: "SER123", name: "FRITZ!Box 7590 AX" },
+      dnet: { id: "dnet", config_entries: ["e1"], identifiers: [["fritz_box_settings", "SER123"]], serial_number: "SER123", name: "FRITZ!Box 7590 AX" },
       dph1: { id: "dph1", config_entries: ["p1"], identifiers: [["fritzbox_phone", "p1"]], serial_number: "SER123", name: "FRITZ!Box 7590 AX" },
     },
     states,

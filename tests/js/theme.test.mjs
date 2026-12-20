@@ -3,7 +3,7 @@ import test from "node:test";
 
 globalThis.HTMLElement = class {};
 
-const base = "../../custom_components/fritzbox_network/frontend/";
+const base = "../../custom_components/fritz_box_settings/frontend/";
 const theme = await import(`${base}theme.js`);
 const texts = await import(`${base}texts.js`);
 

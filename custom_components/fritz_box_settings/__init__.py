@@ -251,10 +251,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: FritzNetworkConfigEntry)
         entry.async_create_background_task(
             hass,
             _async_first_repeater_poll(hass, entry, captures, repeater),
-            f"fritzbox_network_repeater_{repeater.mac}",
+            f"fritz_box_settings_repeater_{repeater.mac}",
         )
     # the first poll left out what the web interface of the box tells; read it now, not 30 s later
-    entry.async_create_task(hass, coordinator.async_refresh(), "fritzbox_network_second_poll")
+    entry.async_create_task(hass, coordinator.async_refresh(), "fritz_box_settings_second_poll")
     _setup_stale_check(hass, entry)
     return True
 

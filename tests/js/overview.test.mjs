@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-const base = "../../custom_components/fritzbox_network/frontend/";
+const base = "../../custom_components/fritz_box_settings/frontend/";
 const shared = await import(`${base}shared.js`);
 const texts = await import(`${base}texts.js`);
 const overview = await import(`${base}panel-overview.js`);

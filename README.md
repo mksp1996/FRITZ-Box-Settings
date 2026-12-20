@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/bertel2020/HA-fritzbox_network/main/custom_components/fritzbox_network/brand/logo.png" alt="FRITZ!Box Cockpit" width="160">
+  <img src="https://raw.githubusercontent.com/mksp1996/FRITZ-Box-Settings/main/custom_components/fritz_box_settings/brand/logo.png" alt="FRITZ-Box-Settings" width="160">
 </p>
 
-<h1 align="center">FRITZ!Box Cockpit</h1>
+<h1 align="center">FRITZ-Box-Settings</h1>
 
 <p align="center">
   Deine FRITZ!Box in Home Assistant auf einen Blick: Geräte geführt über die MAC-Adresse (stabile Entity-IDs), dazu Internet, WLAN, VPN, Diagnose und, mit „FRITZ!Box Telefon“, das Telefon, in einem Seitenpanel und in Dashboard-Karten.
@@ -11,10 +11,10 @@
 <p align="center">
   <a href="https://github.com/hacs/integration"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5.svg" alt="HACS Custom"></a>
   <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Home%20Assistant-Custom%20Integration-18BCF2.svg?logo=home-assistant&logoColor=white" alt="Home Assistant"></a>
-  <a href="https://github.com/bertel2020/HA-fritzbox_network/releases"><img src="https://img.shields.io/github/v/release/bertel2020/HA-fritzbox_network?sort=semver&include_prereleases" alt="Release"></a>
-  <a href="https://github.com/bertel2020/HA-fritzbox_network/actions/workflows/tests.yml"><img src="https://github.com/bertel2020/HA-fritzbox_network/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
-  <a href="https://github.com/bertel2020/HA-fritzbox_network/actions/workflows/hassfest.yml"><img src="https://github.com/bertel2020/HA-fritzbox_network/actions/workflows/hassfest.yml/badge.svg" alt="Hassfest"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/bertel2020/HA-fritzbox_network" alt="Lizenz"></a>
+  <a href="https://github.com/mksp1996/FRITZ-Box-Settings/releases"><img src="https://img.shields.io/github/v/release/mksp1996/FRITZ-Box-Settings?sort=semver&include_prereleases" alt="Release"></a>
+  <a href="https://github.com/mksp1996/FRITZ-Box-Settings/actions/workflows/tests.yml"><img src="https://github.com/mksp1996/FRITZ-Box-Settings/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <a href="https://github.com/mksp1996/FRITZ-Box-Settings/actions/workflows/hassfest.yml"><img src="https://github.com/mksp1996/FRITZ-Box-Settings/actions/workflows/hassfest.yml/badge.svg" alt="Hassfest"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/mksp1996/FRITZ-Box-Settings" alt="Lizenz"></a>
 </p>
 
 <p align="center">
@@ -25,9 +25,9 @@
 
 <p align="center"><em><a href="README.en.md">English version</a></em></p>
 
-**FRITZ!Box Cockpit** ist die Übersicht und Steuerung deiner FRITZ!Box in Home Assistant. Im Kern zeigt es die Geräte deines Heimnetzes so, wie sie in der FRITZ!Box stehen, und führt jedes Gerät über seine **MAC-Adresse**. Dadurch ändern sich die Entity-IDs nie, auch wenn du ein Gerät in der Box umbenennst; der Gerätename folgt dagegen der Box. Dazu kommen Anwesenheit, Verbindungsdaten und Aktionen wie das Sperren des Internetzugangs. Das Seitenpanel zeigt darüber hinaus den Zustand der Internetverbindung mit Datenvolumen, die Funkmodule, VPN, Portfreigaben und eine Diagnose; mit der Integration „FRITZ!Box Telefon“ kommt das Telefon mit Anrufliste, Anrufbeantworter und Telefonbuch dazu.
+**FRITZ-Box-Settings** ist die Übersicht und Steuerung deiner FRITZ!Box in Home Assistant. Im Kern zeigt es die Geräte deines Heimnetzes so, wie sie in der FRITZ!Box stehen, und führt jedes Gerät über seine **MAC-Adresse**. Dadurch ändern sich die Entity-IDs nie, auch wenn du ein Gerät in der Box umbenennst; der Gerätename folgt dagegen der Box. Dazu kommen Anwesenheit, Verbindungsdaten und Aktionen wie das Sperren des Internetzugangs. Das Seitenpanel zeigt darüber hinaus den Zustand der Internetverbindung mit Datenvolumen, die Funkmodule, VPN, Portfreigaben und eine Diagnose; mit der Integration „FRITZ!Box Telefon“ kommt das Telefon mit Anrufliste, Anrufbeantworter und Telefonbuch dazu.
 
-> Früher hieß die Integration „FRITZ!Box Netzwerk“. Der technische Name `fritzbox_network` und der Name des Repositorys bleiben, damit bestehende Installationen, Entitäten und Automationen unverändert weiterlaufen.
+> Früher hieß die Integration „FRITZ!Box Netzwerk“. Der technische Name `fritz_box_settings` und der Name des Repositorys bleiben, damit bestehende Installationen, Entitäten und Automationen unverändert weiterlaufen.
 
 Die Integration arbeitet lokal mit der FRITZ!Box (TR-064). Ins Internet verbindet sie sich nur für den Verbindungstest (siehe [Datenschutz](#datenschutz-in-kürze)). Sie ist eine Alternative zum Gerätetracking der Core-Integration „AVM FRITZ!Box Tools“ und wird dafür von Grund auf nach MAC-Adressen geführt.
 
@@ -164,7 +164,7 @@ Mehr dazu auf der Seite zum [Ringpuffer](docs/RINGPUFFER.de.md).
 - **Verbindungsdaten pro Gerät**: IP-Adresse, LAN oder WLAN, Access Point, „Online seit“ und „Zuletzt online“. Optional (standardmäßig aus): Signalstärke, Link-Rate (Download/Upload), WLAN-Band und Netzwerkname; Gastgeräte bekommen einen Gastnetz-Hinweis.
 - **Aktionen**: Internetzugang pro Gerät sperren und freigeben, Wake on LAN. Auf der Geräteseite im Panel legst du außerdem die **feste IPv4-Adresse** eines Geräts in der Box fest, änderst oder hebst sie auf.
 - **Mitschnitt und Ringpuffer**: Den Verkehr der Box oder eines gesteuerten Repeaters aufzeichnen und im Panel auswerten. Der [Ringpuffer](docs/RINGPUFFER.de.md) behält wie eine Dashcam nur die letzten Minuten und sichert sie per Klick oder Auslöser; ein Paketfilter (Syntax wie bei tcpdump) lässt nur das Passende durch. Geräte suchst du dabei nach Name, IP oder MAC; die Auswertung nennt Gegenstellen beim Namen, soweit die Datei ihn verrät. Was gerade aufzeichnet, zeigen Menü und Übersicht.
-- **Automationen**: Aktionen wie `fritzbox_network.capture` (Mitschnitt starten) und `fritzbox_network.ring_save` (Ringpuffer sichern) und drei Blueprints (neues Gerät, Zeitplan fürs Internet, Ringpuffer bei einem Ereignis sichern).
+- **Automationen**: Aktionen wie `fritz_box_settings.capture` (Mitschnitt starten) und `fritz_box_settings.ring_save` (Ringpuffer sichern) und drei Blueprints (neues Gerät, Zeitplan fürs Internet, Ringpuffer bei einem Ereignis sichern).
 - **Die Box selbst**: Neustart und Neu verbinden, Betriebszeit, CPU-Temperatur, CPU- und RAM-Auslastung (mit Verlauf für Tag, Woche und Monat im Panel), Firmware installieren, WLAN-Netze und Gast-WLAN schalten (mit QR-Code und Passwort setzen), Portfreigaben schalten, Entdeckung im Netz. Die Buttons, CPU- und RAM-Werte, der QR-Code und die Portfreigabe-Schalter sind standardmäßig aus. Repeater lassen sich in den Optionen zum Steuern auswählen (auch mit Gast-WLAN und QR-Code); welche Bereiche Schalter bekommen, stellst du dort ein. Ersetzt die Core-Integration „FRITZ!Box Tools“ bis auf Telefonie; Einzelheiten stehen in der Anleitung.
 - **Seitenpanel** (nur Administratoren): Eine Übersicht mit Auffälligkeiten und eine Suche über Geräte, Seiten und Aktionen; das ganze Netz als Liste oder Netzkarte, mit Statusfiltern, Suche, Gruppierung nach Access Point, Funkdaten, einer Detailseite pro Gerät mit Verbindungsweg und allen Aktionen, Gruppen über Labels, einer Internet-Seite (Verbindung, Auslastung, DSL-Leitungsqualität, Portfreigaben), einer VPN-Seite (WireGuard-Verbindungen ein- und ausschalten), den statischen Routen der Box (ansehen, schalten, anlegen, löschen), Seiten für WLAN, Adressen (mit DHCP-Bereich und Export) und die Box (Verlauf, Verbindungstest, Protokoll, Mitschnitt), mit „FRITZ!Box Telefon“ dem Telefon, dem Aufräumen langer Offline-Geräte in einem Zug und dem Gerätefilter mit Vorschau.
 - **Dashboard-Karten**: Die Topologie-Karte (Geräte nach Access Point auf einen Blick, ein Tipp öffnet das Seitenpanel), eine Funk-Karte (Kanal, Auslastung und Rauschen pro Funkmodul), eine Geräte-Karte (ausgewählte Geräte mit Internet sperren und freigeben), eine VPN-Karte (WireGuard-Verbindungen mit Schalter) und eine Routen-Karte (statische Routen mit Gateway und Schalter).
@@ -175,9 +175,9 @@ Mehr dazu auf der Seite zum [Ringpuffer](docs/RINGPUFFER.de.md).
 
 ## Unterschied zu „AVM FRITZ!Box Tools“
 
-Die Core-Integration und FRITZ!Box Cockpit sprechen beide TR-064 mit der Box. Die Unterschiede:
+Die Core-Integration und FRITZ-Box-Settings sprechen beide TR-064 mit der Box. Die Unterschiede:
 
-| | Core „FRITZ!Box Tools“ | FRITZ!Box Cockpit |
+| | Core „FRITZ!Box Tools“ | FRITZ-Box-Settings |
 | --- | --- | --- |
 | Geräte | Entity-IDs hängen am Gerätenamen | Geräte nach MAC-Adresse, Entity-IDs bleiben beim Umbenennen gleich |
 | Oberfläche | Entitäten und Standard-Dashboard | Seitenpanel (Übersicht, Netzkarte, Internet, VPN, Routen, Adressen, Diagnose) und Dashboard-Karten |
@@ -193,11 +193,11 @@ Beide können parallel laufen, doppeln dann aber jedes Gerät; zum Umstieg läss
 1. **FRITZ!Box vorbereiten**: TR-064 aktivieren (*Heimnetz → Netzwerk → Netzwerkeinstellungen → „Zugriff für Anwendungen zulassen“*) und einen eigenen Benutzer mit dem Recht „FRITZ!Box Einstellungen“ anlegen (*System → FRITZ!Box-Benutzer*).
 2. **Installieren**: Die Integration über den Button in HACS öffnen, herunterladen und Home Assistant neu starten.
 
-   [![HACS-Repository in My Home Assistant öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=bertel2020&repository=HA-fritzbox_network&category=integration)
+   [![HACS-Repository in My Home Assistant öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=mksp1996&repository=FRITZ-Box-Settings&category=integration)
 
-3. **Integration hinzufügen**: *Einstellungen → Geräte & Dienste → Integration hinzufügen → FRITZ!Box Cockpit* oder über den Button.
+3. **Integration hinzufügen**: *Einstellungen → Geräte & Dienste → Integration hinzufügen → FRITZ-Box-Settings* oder über den Button.
 
-   [![FRITZ!Box Cockpit zu My Home Assistant hinzufügen](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=fritzbox_network)
+   [![FRITZ-Box-Settings zu My Home Assistant hinzufügen](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=fritz_box_settings)
 
 Voraussetzung ist **Home Assistant 2026.8 oder neuer**. Alles Weitere (Installation von Hand, Optionen, Entitäten, Fehlerbehebung) steht in der **[Anleitung](docs/USER-GUIDE.de.md)**.
 
@@ -222,7 +222,7 @@ Siehe [CHANGELOG.md](CHANGELOG.md).
 
 ## Haftungsausschluss
 
-FRITZ!Box Cockpit ist ein privat entwickeltes, kostenloses Open-Source-Projekt und wird ohne Gewähr bereitgestellt. Die Nutzung erfolgt auf eigene Gefahr. Die Integration kann Einstellungen in der FRITZ!Box ändern (etwa den Internetzugang eines Geräts sperren). Sie ist ein inoffizielles Projekt und steht in keiner Verbindung zu AVM; FRITZ! und FRITZ!Box sind Marken ihrer Inhaber (siehe [Markenhinweis](docs/USER-GUIDE.de.md#markenhinweis)).
+FRITZ-Box-Settings ist ein privat entwickeltes, kostenloses Open-Source-Projekt und wird ohne Gewähr bereitgestellt. Die Nutzung erfolgt auf eigene Gefahr. Die Integration kann Einstellungen in der FRITZ!Box ändern (etwa den Internetzugang eines Geräts sperren). Sie ist ein inoffizielles Projekt und steht in keiner Verbindung zu AVM; FRITZ! und FRITZ!Box sind Marken ihrer Inhaber (siehe [Markenhinweis](docs/USER-GUIDE.de.md#markenhinweis)).
 
 ## Lizenz
 

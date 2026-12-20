@@ -53,7 +53,7 @@ globalThis.HTMLElement = class {
 globalThis.CSS = { escape: (s) => String(s) };
 globalThis.document = { addEventListener() {}, removeEventListener() {} };
 
-const base = "../../custom_components/fritzbox_network/frontend/";
+const base = "../../custom_components/fritz_box_settings/frontend/";
 const panel = await import(`${base}fritzbox-network-panel.js`);
 const texts = await import(`${base}texts.js`);
 const boxPage = await import(`${base}panel-box.js`);
@@ -85,7 +85,7 @@ function makePanel(answers, tab) {
     language: "de",
     callWS: async (msg) => {
       calls.push(msg);
-      const answer = answers[msg.type.replace("fritzbox_network/", "")];
+      const answer = answers[msg.type.replace("fritz_box_settings/", "")];
       if (answer instanceof Error) throw answer;
       return typeof answer === "function" ? answer(msg) : structuredClone(answer);
     },
@@ -95,7 +95,7 @@ function makePanel(answers, tab) {
   return { p, calls, root: p.shadowRoot };
 }
 
-const typesOf = (calls) => calls.map((c) => c.type.replace("fritzbox_network/", ""));
+const typesOf = (calls) => calls.map((c) => c.type.replace("fritz_box_settings/", ""));
 
 // ---------- tabs ----------
 
@@ -263,7 +263,7 @@ test("reboot asks with the list of what goes away, then calls box/reboot and sta
   dialog.querySelector("#dlg-yes").onclick();
   await asked;
   assert.deepEqual(typesOf(calls), ["box/info", "box/history", "box/reboot"]);
-  assert.deepEqual(calls[2], { type: "fritzbox_network/box/reboot", entry_id: "e1" });
+  assert.deepEqual(calls[2], { type: "fritz_box_settings/box/reboot", entry_id: "e1" });
   assert.equal(p._state.boxRestart.phase, "down");
   assert.match(p._html["box-view"], /Die Box startet neu/);
   clearTimeout(p._restartTimer);
@@ -348,7 +348,7 @@ test("a switch calls wlan/switch and takes the answer as the new list; the guest
   const { p, calls } = makePanel({ "wlan/list": wlan, "wlan/switch": (msg) => ({ ...wlan, guest: { ...wlan.guest, enabled: msg.enabled } }) }, "wlan");
   await p._loadWlan();
   await p._switchWlan("guest", false);
-  assert.deepEqual(calls[1], { type: "fritzbox_network/wlan/switch", entry_id: "e1", key: "guest", enabled: false });
+  assert.deepEqual(calls[1], { type: "fritz_box_settings/wlan/switch", entry_id: "e1", key: "guest", enabled: false });
   assert.equal(p._state.wlan.guest.enabled, false);
   assert.match(p._html["wlan-view"], /aria-checked="false"[^>]*data-key="guest"/);
   assert.match(p._html["wlan-view"], /<small><span>aus<\/span><\/small>/);
@@ -373,10 +373,10 @@ test("switching a network off asks; the last one says that the panel and the rep
   const again = p._switchWlan("2_4ghz", false);
   dialog.querySelector("#dlg-yes").onclick();
   await again;
-  assert.deepEqual(calls[1], { type: "fritzbox_network/wlan/switch", entry_id: "e1", key: "2_4ghz", enabled: false });
+  assert.deepEqual(calls[1], { type: "fritz_box_settings/wlan/switch", entry_id: "e1", key: "2_4ghz", enabled: false });
   // switching on asks nothing
   await p._switchWlan("5ghz", true);
-  assert.deepEqual(calls[2], { type: "fritzbox_network/wlan/switch", entry_id: "e1", key: "5ghz", enabled: true });
+  assert.deepEqual(calls[2], { type: "fritz_box_settings/wlan/switch", entry_id: "e1", key: "5ghz", enabled: true });
 });
 
 test("the QR code and the password are only read on request, shown in a dialog, masked, and dropped when the page is left", async () => {
@@ -529,7 +529,7 @@ test("a new guest password goes to wlan/guest/password and the QR code is droppe
   dialog.querySelector("#dlg-pw1").oninput();
   await dialog.querySelector("#dlg-yes").onclick();
   await changing;
-  assert.deepEqual(calls.at(-1), { type: "fritzbox_network/wlan/guest/password", entry_id: "e1", password: "Neues-Passwort-7" });
+  assert.deepEqual(calls.at(-1), { type: "fritz_box_settings/wlan/guest/password", entry_id: "e1", password: "Neues-Passwort-7" });
   assert.equal(p._state.wlanSecret, null);
   assert.doesNotMatch(JSON.stringify(p._state, (k, v) => (v instanceof Set ? [...v] : v)), /Neues-Passwort|Sonnenblume/);
 });
@@ -622,7 +622,7 @@ test("the panel asks migrate/scan, shows the note, and Later takes it away", asy
   const { p, calls } = makePanel({ "migrate/scan": scan }, "net");
   p._state.view = "list";
   await p._loadMigrate({ quiet: true });
-  assert.deepEqual(calls[0], { type: "fritzbox_network/migrate/scan", entry_id: "e1" });
+  assert.deepEqual(calls[0], { type: "fritz_box_settings/migrate/scan", entry_id: "e1" });
   assert.match(p._html.migbanner, /FRITZ!Box Tools fragt dieselbe Box ab/);
   assert.deepEqual(panel.pagesOf("devices", p._state), ["filter", "cleanup", "migrate", "look"]);
   p._onMigrateClick({ act: "mig-later" });
@@ -921,10 +921,10 @@ test("removing an offline device asks first and hides it only after the yes", as
   const done = p._removeDevice(offline);
   const dialog = root.els["#dialog"];
   assert.match(dialog.innerHTML, /<li>old<\/li>/);
-  assert.deepEqual(calls.map((c) => c.type), ["fritzbox_network/devices/box_state"]);
+  assert.deepEqual(calls.map((c) => c.type), ["fritz_box_settings/devices/box_state"]);
   dialog.querySelector("#dlg-yes").onclick();
   await done;
-  assert.deepEqual(calls.slice(1).map((c) => [c.type, c.macs]), [["fritzbox_network/devices/hide", ["02"]]]);
+  assert.deepEqual(calls.slice(1).map((c) => [c.type, c.macs]), [["fritz_box_settings/devices/hide", ["02"]]]);
   assert.equal(root.els["#toast"].textContent, t.toastRemoved);
 });
 
@@ -933,7 +933,7 @@ test("a cancelled removal sends nothing, and a refusal of the box is told", asyn
   const first = cancelled.p._removeDevice(offline);
   cancelled.root.els["#dialog"].querySelector("#dlg-no").onclick();
   await first;
-  assert.deepEqual(cancelled.calls.map((c) => c.type), ["fritzbox_network/devices/box_state"]);
+  assert.deepEqual(cancelled.calls.map((c) => c.type), ["fritz_box_settings/devices/box_state"]);
 
   const refused = makePanel({ "devices/hide": { refused: ["02"] } });
   const second = refused.p._removeDevice(offline);
@@ -1132,9 +1132,9 @@ test("Record traffic of a device opens the capture page of the box with the devi
 // ---------- the card "In Home Assistant" ----------
 
 const entRegistry = [
-  { entity_id: "device_tracker.fritz_tv", platform: "fritzbox_network", device_id: "d1", original_name: "TV", disabled_by: null, labels: [] },
-  { entity_id: "button.fritz_tv_wake_on_lan", platform: "fritzbox_network", device_id: "d1", original_name: "Wake on LAN", disabled_by: "integration", labels: [] },
-  { entity_id: "select.fritz_tv_access_profile", platform: "fritzbox_network", device_id: "d1", original_name: "Profil", disabled_by: "user", labels: [] },
+  { entity_id: "device_tracker.fritz_tv", platform: "fritz_box_settings", device_id: "d1", original_name: "TV", disabled_by: null, labels: [] },
+  { entity_id: "button.fritz_tv_wake_on_lan", platform: "fritz_box_settings", device_id: "d1", original_name: "Wake on LAN", disabled_by: "integration", labels: [] },
+  { entity_id: "select.fritz_tv_access_profile", platform: "fritz_box_settings", device_id: "d1", original_name: "Profil", disabled_by: "user", labels: [] },
 ];
 
 function entPanel() {

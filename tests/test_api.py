@@ -14,7 +14,7 @@ from fritzconnection.core.exceptions import (
 )
 import pytest
 
-from custom_components.fritzbox_network.api import (
+from custom_components.fritz_box_settings.api import (
     LIST_READ_TIMEOUT,
     REQUEST_TIMEOUT,
     FritzNetworkClient,
@@ -188,7 +188,7 @@ def test_set_friendly_name_by_mac():
 
 def test_connect_opens_the_connection_with_a_timeout():
     client = FritzNetworkClient("192.168.178.1", 49000, "user", "secret", use_tls=True)
-    with patch("custom_components.fritzbox_network.api.FritzConnection") as connection:
+    with patch("custom_components.fritz_box_settings.api.FritzConnection") as connection:
         client.connect()
 
     assert connection.call_args.kwargs["timeout"] == REQUEST_TIMEOUT
@@ -215,7 +215,7 @@ def test_serial_number_is_none_when_empty():
 def test_can_write_needs_readwrite_box_admin():
     client = _client()
     client._fc.call_action.side_effect = None
-    with patch("custom_components.fritzbox_network.api.parse_rights") as rights:
+    with patch("custom_components.fritz_box_settings.api.parse_rights") as rights:
         rights.return_value = {"BoxAdmin": "readwrite"}
         assert client.can_write() is True
         rights.return_value = {"BoxAdmin": "readonly"}
@@ -733,7 +733,7 @@ def test_the_web_login_asks_for_the_challenge_with_a_get():
     """A POST without a body is refused by the box with a plain text error."""
     from types import SimpleNamespace
 
-    from custom_components.fritzbox_network.api import FritzNetworkClient, web_login_response
+    from custom_components.fritz_box_settings.api import FritzNetworkClient, web_login_response
 
     challenge = "2$10000$aa$2000$bb"
     calls = []
@@ -810,7 +810,7 @@ def _box(script):
 def _capture(host, tmp_path, seconds, max_bytes=10_000_000, stop=None):
     import threading
 
-    from custom_components.fritzbox_network.api import FritzNetworkClient
+    from custom_components.fritz_box_settings.api import FritzNetworkClient
 
     client = FritzNetworkClient(host, None, "user", "secret")
     client._web_sid = "0123456789abcdef"  # noqa: SLF001
@@ -943,7 +943,7 @@ def test_a_capture_with_a_session_the_box_dropped_logs_in_again(tmp_path):
         handler.end_headers()
         handler.wfile.write(PCAP_HEAD)
 
-    from custom_components.fritzbox_network.api import FritzNetworkClient
+    from custom_components.fritz_box_settings.api import FritzNetworkClient
 
     with _box(answer) as host:
         client = FritzNetworkClient(host, None, "user", "secret")
@@ -978,7 +978,7 @@ def test_the_certificate_of_the_box_is_checked_only_when_asked_and_with_tls():
     import ssl
     from types import SimpleNamespace
 
-    from custom_components.fritzbox_network.api import FritzNetworkClient
+    from custom_components.fritz_box_settings.api import FritzNetworkClient
 
     seen = []
 
@@ -1010,10 +1010,10 @@ def test_the_certificate_of_the_box_is_checked_only_when_asked_and_with_tls():
 def test_connecting_sets_the_session_to_the_choice_about_the_certificate():
     from unittest.mock import patch
 
-    from custom_components.fritzbox_network.api import FritzNetworkClient
+    from custom_components.fritz_box_settings.api import FritzNetworkClient
 
     for verify_tls in (True, False):
-        with patch("custom_components.fritzbox_network.api.FritzConnection") as connection:
+        with patch("custom_components.fritz_box_settings.api.FritzConnection") as connection:
             client = FritzNetworkClient("192.0.2.1", None, "u", "p", True, verify_tls)
             client.connect()
             assert connection.return_value.session.verify is verify_tls
@@ -1026,7 +1026,7 @@ def test_connecting_sets_the_session_to_the_choice_about_the_certificate():
 def test_only_a_box_with_an_old_firmware_gets_the_md5_login(version, md5_allowed):
     from types import SimpleNamespace
 
-    from custom_components.fritzbox_network.api import FritzNetworkClient
+    from custom_components.fritz_box_settings.api import FritzNetworkClient
 
     client = FritzNetworkClient("192.0.2.1", None, "user", "secret")
     client._fc = SimpleNamespace(system_version=version)  # noqa: SLF001
@@ -1059,7 +1059,7 @@ def test_the_session_id_is_not_in_the_error_of_a_web_get():
 
     import requests
 
-    from custom_components.fritzbox_network.api import FritzNetworkClient
+    from custom_components.fritz_box_settings.api import FritzNetworkClient
 
     class Session:
         def get(self, url, **kwargs):
@@ -1076,7 +1076,7 @@ def test_the_session_id_is_not_in_the_error_of_a_web_get():
 def test_the_wifi_password_of_a_request_stays_out_of_the_fritzconnection_log(caplog):
     import logging
 
-    import custom_components.fritzbox_network.api  # noqa: F401  (puts the filter on the logger)
+    import custom_components.fritz_box_settings.api  # noqa: F401  (puts the filter on the logger)
 
     envelope = "<s:Body><NewKeyPassphrase>hunter2hunter2</NewKeyPassphrase><NewSSID>x</NewSSID>"
     with caplog.at_level(logging.DEBUG, logger="fritzconnection"):
@@ -1089,7 +1089,7 @@ def test_the_wifi_password_of_a_request_stays_out_of_the_fritzconnection_log(cap
 def _filtered(host, tmp_path, seconds, bpf="host 192.168.178.21 and tcp port 443"):
     import threading
 
-    from custom_components.fritzbox_network.api import FritzNetworkClient
+    from custom_components.fritz_box_settings.api import FritzNetworkClient
 
     client = FritzNetworkClient(host, None, "user", "secret")
     client._web_sid = "0123456789abcdef"  # noqa: SLF001
@@ -1118,7 +1118,7 @@ def test_a_filter_goes_to_the_box_with_spaces_as_percent_20(tmp_path):
 
 @pytest.mark.usefixtures("socket_enabled")
 def test_a_filter_the_box_refuses_is_told_apart(tmp_path):
-    from custom_components.fritzbox_network.api import FilterRejected
+    from custom_components.fritz_box_settings.api import FilterRejected
 
     def refuse(handler):
         handler.send_response(200)
@@ -1132,7 +1132,7 @@ def test_a_filter_the_box_refuses_is_told_apart(tmp_path):
 def test_a_filtered_capture_waits_through_silence_and_says_that_nothing_matched(
     tmp_path, monkeypatch
 ):
-    from custom_components.fritzbox_network import api
+    from custom_components.fritz_box_settings import api
 
     # longer than a quiet capture without a filter would be waited for
     monkeypatch.setattr(api, "CAPTURE_READ_TIMEOUT", 0.2)

@@ -3,7 +3,7 @@ import test from "node:test";
 
 globalThis.HTMLElement = class {};
 
-const base = "../../custom_components/fritzbox_network/frontend/";
+const base = "../../custom_components/fritz_box_settings/frontend/";
 const network = await import(`${base}panel-network.js`);
 const device = await import(`${base}panel-device.js`);
 const entities = await import(`${base}panel-entities.js`);
@@ -1408,7 +1408,7 @@ test("the capture card offers the interfaces, locks the form while recording and
       { id: "1-lan", label: "lan", group: "lan", slug: "1lan" },
       { id: "1-vap1", label: "vap1", group: "wlan", slug: "1vap1" },
     ],
-    url: "/api/fritzbox_network/capture/x/",
+    url: "/api/fritz_box_settings/capture/x/",
     limits: { min_seconds: 5, max_seconds: 600, seconds: 60, max_mb: 200, mb: 50 },
   };
   const ctx = { t, language: "de", canWrite: true, form: capture.captureDefaults(status.limits) };
@@ -2120,12 +2120,12 @@ test("a menu hangs under its button, and under the right end of it where it woul
 // ---------- the card "In Home Assistant" ----------
 
 const registry = [
-  { entity_id: "device_tracker.fritz_tv", platform: "fritzbox_network", device_id: "d1", name: null, original_name: "TV", disabled_by: null, labels: ["tv"] },
-  { entity_id: "switch.fritz_tv_internet_access", platform: "fritzbox_network", device_id: "d1", name: null, original_name: "Internetzugang", disabled_by: null, labels: [] },
-  { entity_id: "button.fritz_tv_wake_on_lan", platform: "fritzbox_network", device_id: "d1", name: null, original_name: "Wake on LAN", disabled_by: "integration", labels: [] },
-  { entity_id: "select.fritz_tv_access_profile", platform: "fritzbox_network", device_id: "d1", name: null, original_name: "Zugangsprofil", disabled_by: "user", labels: [] },
+  { entity_id: "device_tracker.fritz_tv", platform: "fritz_box_settings", device_id: "d1", name: null, original_name: "TV", disabled_by: null, labels: ["tv"] },
+  { entity_id: "switch.fritz_tv_internet_access", platform: "fritz_box_settings", device_id: "d1", name: null, original_name: "Internetzugang", disabled_by: null, labels: [] },
+  { entity_id: "button.fritz_tv_wake_on_lan", platform: "fritz_box_settings", device_id: "d1", name: null, original_name: "Wake on LAN", disabled_by: "integration", labels: [] },
+  { entity_id: "select.fritz_tv_access_profile", platform: "fritz_box_settings", device_id: "d1", name: null, original_name: "Zugangsprofil", disabled_by: "user", labels: [] },
   { entity_id: "sensor.other", platform: "other", device_id: "d1", name: null, original_name: "Other", disabled_by: null, labels: [] },
-  { entity_id: "sensor.elsewhere", platform: "fritzbox_network", device_id: "d2", name: null, original_name: "Elsewhere", disabled_by: null, labels: [] },
+  { entity_id: "sensor.elsewhere", platform: "fritz_box_settings", device_id: "d2", name: null, original_name: "Elsewhere", disabled_by: null, labels: [] },
 ];
 const entHass = {
   states: {

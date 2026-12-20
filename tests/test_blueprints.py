@@ -7,7 +7,7 @@ from homeassistant.util.yaml import parse_yaml
 import pytest
 
 BLUEPRINTS = sorted(
-    (Path(__file__).parent.parent / "blueprints" / "automation" / "fritzbox_network").glob("*.yaml")
+    (Path(__file__).parent.parent / "blueprints" / "automation" / "fritz_box_settings").glob("*.yaml")
 )
 
 
@@ -20,7 +20,7 @@ def test_blueprint_is_valid_and_importable(path):
     data = BLUEPRINT_SCHEMA(parse_yaml(path.read_text()))
 
     source_url = data["blueprint"]["source_url"]
-    assert source_url.endswith(f"/blueprints/automation/fritzbox_network/{path.name}")
+    assert source_url.endswith(f"/blueprints/automation/fritz_box_settings/{path.name}")
 
 
 def test_the_ring_buffer_blueprint_saves_by_the_action():
@@ -28,7 +28,7 @@ def test_the_ring_buffer_blueprint_saves_by_the_action():
 
     path = next(p for p in BLUEPRINTS if p.name == "ring_buffer_save.yaml")
     [action] = parse_yaml(path.read_text())["actions"]
-    assert action["action"] == "fritzbox_network.ring_save"
+    assert action["action"] == "fritz_box_settings.ring_save"
     assert isinstance(action["data"]["delay"], Input)
 
 

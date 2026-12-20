@@ -3,8 +3,8 @@ import test from "node:test";
 
 globalThis.HTMLElement = class {};
 
-const shared = await import("../../custom_components/fritzbox_network/frontend/shared.js");
-const cards = await import("../../custom_components/fritzbox_network/frontend/fritzbox-network-topology-card.js");
+const shared = await import("../../custom_components/fritz_box_settings/frontend/shared.js");
+const cards = await import("../../custom_components/fritz_box_settings/frontend/fritzbox-network-topology-card.js");
 const card = { ...shared, ...cards };
 
 const data = {
@@ -502,7 +502,7 @@ test("the routes card switches through the websocket and takes the answer as the
   const { element, list } = bareCard(card.FritzboxNetworkRoutesCard, card.normalizeRoutesConfig(), hass, { entry_id: "e1", can_write: true });
   element._routes = [{ network: "10.0.0.0/16", gateway: "192.0.2.5", enabled: true, metric: 0 }];
   await element._switch("10.0.0.0/16", false);
-  assert.deepEqual(calls, [{ type: "fritzbox_network/routes/switch", entry_id: "e1", network: "10.0.0.0/16", enabled: false }]);
+  assert.deepEqual(calls, [{ type: "fritz_box_settings/routes/switch", entry_id: "e1", network: "10.0.0.0/16", enabled: false }]);
   assert.match(list.innerHTML, /switched off/);
   assert.equal(element._busy.size, 0);
 });
