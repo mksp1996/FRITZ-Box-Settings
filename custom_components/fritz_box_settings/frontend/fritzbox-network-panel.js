@@ -1,4 +1,4 @@
-/* FRITZ!Box Cockpit panel: the whole network in the sidebar, for administrators. */
+/* FRITZ-Box-Settings panel: the whole network in the sidebar, for administrators. */
 
 import {
   formatBytes,

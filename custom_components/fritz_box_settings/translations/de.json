@@ -63,7 +63,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "FRITZ!Box Cockpit",
+        "title": "FRITZ-Box-Settings",
         "data": {
           "scan_interval": "Abfrageintervall (Sekunden)",
           "consider_home": "Als anwesend werten für (Sekunden)",
@@ -657,7 +657,7 @@
     },
     "internet_line": {
       "title": "Die DSL-Leitung ist schwach",
-      "description": "Der Störabstand der DSL-Leitung liegt seit über einer Stunde unter {limit} dB (jetzt {margin} dB). Die Verbindung kann abbrechen oder langsam werden. Prüfe Kabel und Dose und frage beim Anbieter nach, wenn es so bleibt. Die Internet-Seite im Panel „FRITZ!Box Cockpit“ zeigt die Leitung."
+      "description": "Der Störabstand der DSL-Leitung liegt seit über einer Stunde unter {limit} dB (jetzt {margin} dB). Die Verbindung kann abbrechen oder langsam werden. Prüfe Kabel und Dose und frage beim Anbieter nach, wenn es so bleibt. Die Internet-Seite im Panel „FRITZ-Box-Settings“ zeigt die Leitung."
     },
     "mesh_repeater_lost": {
       "title": "Ein Repeater fehlt im Mesh",
@@ -665,7 +665,7 @@
     },
     "internet_reconnects": {
       "title": "Die Internetverbindung bricht immer wieder ab",
-      "description": "Die Box hat ihre Internetverbindung in den letzten 24 Stunden {count} Mal neu aufgebaut. Prüfe Leitung und Kabel und frage beim Anbieter nach, wenn es anhält. Die Internet-Seite im Panel „FRITZ!Box Cockpit“ zeigt die Ereignisse."
+      "description": "Die Box hat ihre Internetverbindung in den letzten 24 Stunden {count} Mal neu aufgebaut. Prüfe Leitung und Kabel und frage beim Anbieter nach, wenn es anhält. Die Internet-Seite im Panel „FRITZ-Box-Settings“ zeigt die Ereignisse."
     },
     "upnp_disabled": {
       "title": "Die Box überträgt keine Statusinformationen über UPnP",
