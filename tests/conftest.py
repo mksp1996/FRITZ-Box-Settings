@@ -430,7 +430,8 @@ def fake_client():
     with (
         patch("custom_components.fritz_box_settings.FritzNetworkClient", return_value=client),
         patch(
-            "custom_components.fritz_box_settings.config_flow.FritzNetworkClient", return_value=client
+            "custom_components.fritz_box_settings.config_flow.FritzNetworkClient",
+            return_value=client
         ),
     ):
         yield client

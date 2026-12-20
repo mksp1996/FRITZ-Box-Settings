@@ -496,7 +496,9 @@ async def test_the_tidy_up_takes_the_wireguard_device_when_no_connection_is_left
 
     devices = dr.async_get(hass)
     assert (
-        devices.async_get_device_by_identifier(("fritz_box_settings", "SERIAL1_vpn"), entry.entry_id)
+        devices.async_get_device_by_identifier(
+            ("fritz_box_settings", "SERIAL1_vpn"), entry.entry_id
+        )
         is None
     )
     assert (

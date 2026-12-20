@@ -61,7 +61,8 @@ def test_capture_interfaces_are_read_from_the_capture_page():
     client._new_connection = lambda: connection
 
     with patch(
-        "custom_components.fritz_box_settings.api.parse_capture_interfaces", return_value=[{"a": "b"}]
+        "custom_components.fritz_box_settings.api.parse_capture_interfaces",
+        return_value=[{"a": "b"}],
     ):
         assert client.get_capture_interfaces() == [{"a": "b"}]
     connection.close.assert_called_once()

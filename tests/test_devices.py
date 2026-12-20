@@ -744,7 +744,11 @@ async def test_unique_ids_from_before_they_carried_the_box_are_renamed_in_place(
     }
     made = {
         domain: registry.async_get_or_create(
-            domain, "fritz_box_settings", uid, config_entry=entry, suggested_object_id=f"old_{domain}"
+            domain,
+            "fritz_box_settings",
+            uid,
+            config_entry=entry,
+            suggested_object_id=f"old_{domain}",
         ).entity_id
         for domain, uid in old.items()
     }
