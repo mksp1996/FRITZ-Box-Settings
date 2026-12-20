@@ -1,5 +1,12 @@
 # Änderungsverlauf
 
+## 2.1.3 – 2026-12-20
+
+### Behoben
+
+- Behebt die leere GPON-Seite: Die GPON-Telemetrie wird jetzt in einem eigenen, sichtbaren Seitencontainer dargestellt.
+- Ergänzt einen Regressionstest für das Öffnen und Rendern der eigenständigen GPON-Seite.
+
 ## 2.1.2 – 2026-12-20
 
 ### Behoben
