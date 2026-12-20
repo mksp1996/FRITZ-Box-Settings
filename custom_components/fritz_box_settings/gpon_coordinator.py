@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import timedelta
 import hashlib
 import logging
-from datetime import timedelta
 from urllib.parse import urljoin
 from xml.etree import ElementTree as ET
 
@@ -383,7 +383,7 @@ class GponCoordinator(DataUpdateCoordinator[dict]):
                     raw.update(await self._soap(session, action))
                 except (
                     aiohttp.ClientError,
-                    asyncio.TimeoutError,
+                    TimeoutError,
                     ET.ParseError,
                     UpdateFailed,
                 ) as err:
@@ -415,7 +415,7 @@ class GponCoordinator(DataUpdateCoordinator[dict]):
                             data[key] = item
                 except (
                     aiohttp.ClientError,
-                    asyncio.TimeoutError,
+                    TimeoutError,
                     ET.ParseError,
                     ValueError,
                     UpdateFailed,
@@ -425,7 +425,7 @@ class GponCoordinator(DataUpdateCoordinator[dict]):
                 data.update(await self._fetch_sfp_data(session))
             except (
                 aiohttp.ClientError,
-                asyncio.TimeoutError,
+                TimeoutError,
                 ET.ParseError,
                 ValueError,
                 UpdateFailed,
@@ -433,7 +433,7 @@ class GponCoordinator(DataUpdateCoordinator[dict]):
                 _LOGGER.debug("SFP-/GPON-Details über FRITZ!OS nicht verfügbar: %s", err)
             try:
                 data.update(await self._fetch_utilization(session))
-            except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, UpdateFailed) as err:
+            except (aiohttp.ClientError, TimeoutError, ValueError, UpdateFailed) as err:
                 _LOGGER.debug("Glasfaser-Auslastung über FRITZ!OS nicht verfügbar: %s", err)
 
         sent = data.get("bytes_sent", {}).get("value")

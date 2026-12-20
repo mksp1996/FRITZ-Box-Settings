@@ -1456,7 +1456,9 @@ GPON_SENSORS = {
     "packets_multicast": ("Glasfaser Multicast-Pakete", "mdi:lan", "packets"),
     "connection_rate_down": ("Glasfaser Verbindungsrate Download", "mdi:download", "Gbit/s"),
     "connection_rate_up": ("Glasfaser Verbindungsrate Upload", "mdi:upload", "Gbit/s"),
-    "traffic_download_bps": ("Aktueller Glasfaser Download-Durchsatz", "mdi:download-network", "Mbit/s"),
+    "traffic_download_bps": (
+        "Aktueller Glasfaser Download-Durchsatz", "mdi:download-network", "Mbit/s"
+    ),
     "traffic_upload_bps": ("Aktueller Glasfaser Upload-Durchsatz", "mdi:upload-network", "Mbit/s"),
     "best_train_state": ("Glasfaser Trainingsstatus", "mdi:check-network-outline", None),
     "resyncs": ("Glasfaser Resynchronisierungen", "mdi:sync-alert", "resyncs"),
@@ -1507,7 +1509,12 @@ class GponSensor(CoordinatorEntity, SensorEntity):
         value = item.get("value")
         if value is None:
             return None
-        if self.key in {"connection_rate_down", "connection_rate_up", "traffic_download_bps", "traffic_upload_bps"}:
+        if self.key in {
+            "connection_rate_down",
+            "connection_rate_up",
+            "traffic_download_bps",
+            "traffic_upload_bps",
+        }:
             return value / 1_000_000
         return value
 
