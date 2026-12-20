@@ -199,7 +199,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: FritzNetworkConfigEntry)
         try:
             await gpon_coordinator.async_refresh()
         except Exception:  # noqa: BLE001
-            _LOGGER.warning("GPON-Telemetrie konnte beim Start nicht gelesen werden.", exc_info=True)
+            _LOGGER.warning(
+                "GPON-Telemetrie konnte beim Start nicht gelesen werden.", exc_info=True
+            )
     captures = await CaptureManager.async_load(hass, entry.entry_id, client)
     hass.data.setdefault(KEY_CAPTURES, {})[entry.entry_id] = captures
     entry.async_on_unload(captures.async_flush)
