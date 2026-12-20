@@ -160,6 +160,19 @@ test("the box tab carries a dot while the box restarts", () => {
   assert.doesNotMatch(panel.renderNav({ tab: "net", data: {}, boxRestart: { phase: "back" } }, t), /dot warn/);
 });
 
+test("the GPON page has its own visible container, separate from the network page", () => {
+  const { p, root } = makePanel({}, "gpon");
+  const gpon = root.querySelector("#gpon-view");
+  gpon.hidden = true;
+  p._update();
+  assert.equal(gpon.hidden, false);
+  assert.equal(root.querySelector("#net-view").hidden, true);
+  p._state.gponEntities = [];
+  p._renderGponPage();
+  assert.match(gpon.innerHTML, /Noch keine GPON-Sensoren gefunden/);
+  assert.equal(root.querySelector("#body").innerHTML, "");
+});
+
 // ---------- box ----------
 
 const info = {
