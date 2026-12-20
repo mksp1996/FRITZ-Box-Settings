@@ -53,6 +53,7 @@ import { openDialog, openFormDialog, openPasswordDialog, showToast } from "./pan
 import { sinceText } from "./panel-phone.js";
 import { WS_PARTS, localStore, readTimers } from "./phone-model.js";
 import { RESTART_POLL_MS, minSec, nextRestart, renderBoxPage, restarted } from "./panel-box.js";
+import { renderGponPage } from "./panel-gpon.js";
 import { isLastNetwork, passwordRules, qrContent, randomPassword, renderWlan } from "./panel-wlan.js";
 import { bannerHidden, hasCore, hideBanner, renderBanner, renderMigrate } from "./panel-migrate.js";
 
@@ -213,6 +214,7 @@ export const TAB_GROUPS = {
   net: ["net", "wlan", "addresses", "routes"],
   internet: ["internet", "volume", "ports", "vpn"],
   box: ["box", "check", "log", "capture"],
+  gpon: ["gpon"],
   phone: ["phone"],
   devices: ["filter", "cleanup", "migrate", "look"],
 };
@@ -269,7 +271,7 @@ export function renderSubTabs(active, t, state = {}) {
 }
 
 /** The icons of the tabs, shown in the bar at the bottom of a narrow screen. */
-const NAV_ICONS = { overview: "home", net: "network", internet: "globe", box: "router", phone: "phone", devices: "settings" };
+const NAV_ICONS = { overview: "home", net: "network", internet: "globe", box: "router", gpon: "network", phone: "phone", devices: "settings" };
 
 /**
  * The tabs. Internet carries a dot for the state of the line, Box one while it restarts or a ring
@@ -283,7 +285,7 @@ export function renderNav(state, t, { icons = false, bottom = false, stale = 0 }
   const line = state.data?.internet;
   const open = groupOf(state.tab);
   const phone = Boolean(state.phoneFound) || (!bottom && !state.phoneHidden);
-  const ids = ["overview", "net", "internet", "box", ...(phone ? ["phone"] : []), ...(bottom ? ["devices"] : [])];
+  const ids = ["overview", "net", "internet", "box", "gpon", ...(phone ? ["phone"] : []), ...(bottom ? ["devices"] : [])];
   const focusable = ids.includes(open) ? open : ids[0];
   const tab = (id, extra = "", label = "", quiet = false) =>
     `<button role="tab"${quiet ? ' class="quiet"' : ""} tabindex="${id === focusable ? 0 : -1}" data-tab="${id}" aria-selected="${id === open}"${label ? ` aria-label="${escapeHtml(label)}"` : ""}>${icons ? `<span class="ni">${ic(NAV_ICONS[id])}${extra}</span><span class="nl">${escapeHtml(t.tabs[id])}</span>` : `${escapeHtml(t.tabs[id])}${extra}`}</button>`;
@@ -766,6 +768,7 @@ class FritzboxNetworkPanel extends HTMLElement {
     else if (this._state.tab === "routes") this._loadRoutes();
     else if (this._state.tab === "vpn") this._loadVpnHistory();
     else if (this._state.tab === "box") this._loadBox();
+    else if (this._state.tab === "gpon") this._loadGpon();
     else if (this._state.tab === "wlan") this._loadWlan();
     else if (this._state.tab === "migrate") this._loadMigrate();
     else if (this._state.tab === "phone") this._phoneSync({ parts: WS_PARTS });
@@ -1405,6 +1408,7 @@ class FritzboxNetworkPanel extends HTMLElement {
         this._set("groupbar", renderGroupBar(this._state, this._t, this._hass));
       }
     }
+    if (this._state.tab === "gpon") this._renderGponPage();
   }
 
   _selected() {
@@ -1712,6 +1716,7 @@ class FritzboxNetworkPanel extends HTMLElement {
     if (tab === "addresses") return this._renderAddresses();
     if (tab === "routes") return this._renderRoutes();
     if (tab === "box") return this._renderBoxPage();
+    if (tab === "gpon") return this._renderGponPage();
     if (tab === "phone") return this._renderPhone();
     if (tab === "wlan") return this._renderWlan();
     if (tab === "migrate") return this._renderMigrate();
@@ -2772,6 +2777,46 @@ class FritzboxNetworkPanel extends HTMLElement {
     } catch (err) {
       showToast(this.shadowRoot, fill(this._t.toastFailed, { error: err?.message ?? err }));
     }
+  }
+
+  async _loadGpon() {
+    const entryId = this._entryId;
+    if (this._state.gponBusy && this._state.gponLoadingEntry === entryId) return;
+    this._state.gponBusy = true;
+    this._state.gponLoadingEntry = entryId;
+    try {
+      const registry = await this._hass.callWS({ type: "config/entity_registry/list" });
+      if (this._entryId !== entryId) return;
+      const prefix = `${entryId}_gpon_`;
+      this._state.gponEntities = registry
+        .filter((entity) => entity.platform === DOMAIN && entity.unique_id.startsWith(prefix))
+        .map((entity) => ({
+          key: entity.unique_id.slice(prefix.length),
+          entity_id: entity.entity_id,
+          name: entity.name || entity.original_name || entity.entity_id,
+        }));
+      this._state.gponError = "";
+    } catch (err) {
+      this._state.gponError = err?.message ?? String(err);
+      this._state.gponEntities = [];
+    } finally {
+      if (this._state.gponLoadingEntry === entryId) {
+        this._state.gponBusy = false;
+        this._state.gponLoadingEntry = null;
+        if (this._entryId === entryId && this._state.tab === "gpon") this._renderGponPage();
+      }
+    }
+  }
+
+  _renderGponPage() {
+    this._set(
+      "body",
+      renderGponPage(this._state.gponEntities ?? [], this._hass, {
+        language: this._hass?.language,
+        loading: Boolean(this._state.gponBusy),
+        error: this._state.gponError,
+      })
+    );
   }
 
   _renderBoxPage() {

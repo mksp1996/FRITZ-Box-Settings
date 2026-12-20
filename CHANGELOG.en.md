@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.0 – 2026-12-20
+
+### Added
+
+- Adds optional GPON/SFP sensors, optical levels and fiber utilization for FRITZ!Box fiber models, displayed in a new GPON dashboard page.
+
 All notable changes to this integration are recorded here.
 
 ## 1.25.2 – 2026-12-14

@@ -1,5 +1,11 @@
 # Änderungsverlauf
 
+## 2.1.0 – 2026-12-20
+
+### Hinzugefügt
+
+- Ergänzt optionale GPON-/SFP-Sensoren, optische Pegel und Glasfaser-Auslastung für FRITZ!Box-Fiber-Modelle. Die Werte erscheinen im neuen GPON-Bereich des Dashboards.
+
 Alle nennenswerten Änderungen an dieser Integration werden hier festgehalten.
 
 ## 1.25.2 – 2026-12-14
