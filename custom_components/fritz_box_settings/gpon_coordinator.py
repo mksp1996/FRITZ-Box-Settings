@@ -100,6 +100,8 @@ class GponCoordinator(DataUpdateCoordinator[dict]):
         self._service_type: str | None = None
         self._control_url: str | None = None
         self._timeout = aiohttp.ClientTimeout(total=15)
+        self._previous_counters = None
+        self._previous_time = None
         super().__init__(
             hass,
             _LOGGER,
@@ -256,6 +258,10 @@ class GponCoordinator(DataUpdateCoordinator[dict]):
             "Interne Temperatur": ("sfp_temperature", "°C"),
             "Interne Versorgungsspannung": ("sfp_voltage", "V"),
             "Sendestrom": ("sfp_tx_bias_current", "mA"),
+            "Sendeleistung": ("tx_power", "dBm"),
+            "Empfangsleistung": ("rx_power", "dBm"),
+            "Wellenlänge Gesendet": ("tx_wavelength", "nm"),
+            "Wellenlänge Empfangen": ("rx_wavelength", "nm"),
             "Steckverbinder": ("sfp_connector", None),
             "SFP-Modul": ("module_type", None),
         }
@@ -287,13 +293,41 @@ class GponCoordinator(DataUpdateCoordinator[dict]):
         for prop in fiber.get("negotiatedValues", []):
             if not isinstance(prop, dict):
                 continue
-            key = negotiated.get(prop.get("title"))
+            title = prop.get("title")
             raw = prop.get("val")
+            key = negotiated.get(title)
             if key and raw is not None and not isinstance(raw, dict):
                 result[key] = {
                     "value": str(raw).strip(),
                     "source": "data.lua fiberFiber negotiatedValues",
                 }
+            directional = {
+                "GEM Ports": "gem_ports",
+                "OMCI Pakete": "omci_packets",
+                "Multicast Pakete": "multicast_packets",
+                "Unicast Pakete": "unicast_packets",
+            }
+            if title in directional and isinstance(raw, dict):
+                for direction, suffix in (("us", "upstream"), ("ds", "downstream")):
+                    value = raw.get(direction)
+                    if value not in (None, ""):
+                        try:
+                            value = int(value)
+                        except (TypeError, ValueError):
+                            value = str(value).strip()
+                        result[directional[title] + "_" + suffix] = {
+                            "value": value,
+                            "source": "data.lua fiberFiber negotiatedValues",
+                        }
+            if title in {"FEC", "PON-Verschlüsselung"} and isinstance(raw, dict):
+                prefix = "fec" if title == "FEC" else "pon_encryption"
+                for direction, suffix in (("us", "upstream"), ("ds", "downstream")):
+                    value = raw.get(direction)
+                    if value not in (None, ""):
+                        result[prefix + "_" + suffix] = {
+                            "value": str(value).strip(),
+                            "source": "data.lua fiberFiber negotiatedValues",
+                        }
         return result
 
     async def _fetch_utilization(self, session: aiohttp.ClientSession) -> dict:
@@ -347,7 +381,12 @@ class GponCoordinator(DataUpdateCoordinator[dict]):
             for action in ("GetInfo", "GetInfoGPON", "GetStatistics"):
                 try:
                     raw.update(await self._soap(session, action))
-                except (aiohttp.ClientError, asyncio.TimeoutError, ET.ParseError, UpdateFailed) as err:
+                except (
+                    aiohttp.ClientError,
+                    asyncio.TimeoutError,
+                    ET.ParseError,
+                    UpdateFailed,
+                ) as err:
                     _LOGGER.debug("GPON %s ist nicht verfügbar: %s", action, err)
             data = {}
             for field, raw_value in raw.items():
@@ -355,7 +394,11 @@ class GponCoordinator(DataUpdateCoordinator[dict]):
                 if not key:
                     continue
                 try:
-                    value = float(raw_value) if any(c in raw_value for c in ".eE") else int(raw_value)
+                    value = (
+                        float(raw_value)
+                        if any(char in raw_value for char in ".eE")
+                        else int(raw_value)
+                    )
                 except (TypeError, ValueError):
                     value = raw_value
                 if key in {"rx_power", "tx_power"}:
@@ -370,16 +413,46 @@ class GponCoordinator(DataUpdateCoordinator[dict]):
                     for key, item in optical.items():
                         if data.get(key, {}).get("value") is None:
                             data[key] = item
-                except (aiohttp.ClientError, asyncio.TimeoutError, ET.ParseError, ValueError, UpdateFailed) as err:
+                except (
+                    aiohttp.ClientError,
+                    asyncio.TimeoutError,
+                    ET.ParseError,
+                    ValueError,
+                    UpdateFailed,
+                ) as err:
                     _LOGGER.debug("Optische Pegel über FRITZ!OS nicht verfügbar: %s", err)
             try:
                 data.update(await self._fetch_sfp_data(session))
-            except (aiohttp.ClientError, asyncio.TimeoutError, ET.ParseError, ValueError, UpdateFailed) as err:
+            except (
+                aiohttp.ClientError,
+                asyncio.TimeoutError,
+                ET.ParseError,
+                ValueError,
+                UpdateFailed,
+            ) as err:
                 _LOGGER.debug("SFP-/GPON-Details über FRITZ!OS nicht verfügbar: %s", err)
             try:
                 data.update(await self._fetch_utilization(session))
             except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, UpdateFailed) as err:
                 _LOGGER.debug("Glasfaser-Auslastung über FRITZ!OS nicht verfügbar: %s", err)
+
+        sent = data.get("bytes_sent", {}).get("value")
+        received = data.get("bytes_received", {}).get("value")
+        if sent is not None and received is not None:
+            now = asyncio.get_running_loop().time()
+            if self._previous_counters is not None and self._previous_time is not None:
+                elapsed = max(now - self._previous_time, 0.001)
+                old_sent, old_received = self._previous_counters
+                data["traffic_upload_bps"] = {
+                    "value": round(max(int(sent) - int(old_sent), 0) * 8 / elapsed),
+                    "source": "byte-counter delta",
+                }
+                data["traffic_download_bps"] = {
+                    "value": round(max(int(received) - int(old_received), 0) * 8 / elapsed),
+                    "source": "byte-counter delta",
+                }
+            self._previous_counters = (int(sent), int(received))
+            self._previous_time = now
 
         if not data:
             raise UpdateFailed("Die FRITZ!Box hat keine WANFiber-/GPON-Werte geliefert.")

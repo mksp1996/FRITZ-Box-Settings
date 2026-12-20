@@ -1450,18 +1450,26 @@ GPON_SENSORS = {
     "packets_sent": ("Glasfaser Pakete gesendet", "mdi:upload-network", "packets"),
     "packets_received": ("Glasfaser Pakete empfangen", "mdi:download-network", "packets"),
     "packet_errors_sent": ("Glasfaser Paketfehler gesendet", "mdi:alert-circle-outline", "packets"),
-    "packet_errors_received": ("Glasfaser Paketfehler empfangen", "mdi:alert-circle-outline", "packets"),
+    "packet_errors_received": (
+        "Glasfaser Paketfehler empfangen", "mdi:alert-circle-outline", "packets"
+    ),
     "packets_multicast": ("Glasfaser Multicast-Pakete", "mdi:lan", "packets"),
     "connection_rate_down": ("Glasfaser Verbindungsrate Download", "mdi:download", "Gbit/s"),
     "connection_rate_up": ("Glasfaser Verbindungsrate Upload", "mdi:upload", "Gbit/s"),
+    "traffic_download_bps": ("Aktueller Glasfaser Download-Durchsatz", "mdi:download-network", "Mbit/s"),
+    "traffic_upload_bps": ("Aktueller Glasfaser Upload-Durchsatz", "mdi:upload-network", "Mbit/s"),
     "best_train_state": ("Glasfaser Trainingsstatus", "mdi:check-network-outline", None),
     "resyncs": ("Glasfaser Resynchronisierungen", "mdi:sync-alert", "resyncs"),
     "minutes_in_showtime": ("Glasfaser Showtime-Dauer", "mdi:timer-outline", "min"),
-    "utilization_total_download_pct": ("Glasfaser-Gesamtauslastung Download", "mdi:chart-line", "%"),
+    "utilization_total_download_pct": (
+        "Glasfaser-Gesamtauslastung Download", "mdi:chart-line", "%"
+    ),
     "utilization_total_upload_pct": ("Glasfaser-Gesamtauslastung Upload", "mdi:chart-line", "%"),
     "utilization_own_download_pct": ("Eigener Glasfaser-Anteil Download", "mdi:chart-line", "%"),
     "utilization_own_upload_pct": ("Eigener Glasfaser-Anteil Upload", "mdi:chart-line", "%"),
-    "utilization_own_theoretical_max_upload_pct": ("Eigener Anteil theoretisches Maximum Upload", "mdi:chart-line", "%"),
+    "utilization_own_theoretical_max_upload_pct": (
+        "Eigener Anteil theoretisches Maximum Upload", "mdi:chart-line", "%"
+    ),
 }
 
 
@@ -1484,7 +1492,11 @@ class GponSensor(CoordinatorEntity, SensorEntity):
 
     @property
     def available(self) -> bool:
-        return super().available and isinstance(self.coordinator.data, dict) and self.key in self.coordinator.data
+        return (
+            super().available
+            and isinstance(self.coordinator.data, dict)
+            and self.key in self.coordinator.data
+        )
 
     @property
     def native_value(self):
@@ -1495,7 +1507,7 @@ class GponSensor(CoordinatorEntity, SensorEntity):
         value = item.get("value")
         if value is None:
             return None
-        if self.key in {"connection_rate_down", "connection_rate_up"}:
+        if self.key in {"connection_rate_down", "connection_rate_up", "traffic_download_bps", "traffic_upload_bps"}:
             return value / 1_000_000
         return value
 
@@ -1503,4 +1515,14 @@ class GponSensor(CoordinatorEntity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any]:
         data = self.coordinator.data or {}
         item = data.get(self.key, {})
-        return {"tr064_field": item.get("source") if isinstance(item, dict) else None}
+        attributes = {
+            "tr064_field": item.get("source") if isinstance(item, dict) else None
+        }
+        if self.key.startswith("utilization_") and isinstance(item, dict):
+            history = item.get("history")
+            if isinstance(history, list):
+                attributes["history"] = history[-200:]
+            for key in ("sample_interval_ms", "last_sample_time"):
+                if item.get(key) is not None:
+                    attributes[key] = item[key]
+        return attributes

@@ -30,7 +30,7 @@ const GROUPS = [
   {
     title: "Datenverkehr und Stabilität",
     keys: [
-      "connection_rate_down", "connection_rate_up", "bytes_received", "bytes_sent",
+      "connection_rate_down", "connection_rate_up", "traffic_download_bps", "traffic_upload_bps", "bytes_received", "bytes_sent",
       "packets_received", "packets_sent", "packets_multicast", "packet_errors_received",
       "packet_errors_sent", "resyncs", "minutes_in_showtime",
     ],

@@ -285,7 +285,7 @@ export function renderNav(state, t, { icons = false, bottom = false, stale = 0 }
   const line = state.data?.internet;
   const open = groupOf(state.tab);
   const phone = Boolean(state.phoneFound) || (!bottom && !state.phoneHidden);
-  const ids = ["overview", "net", "internet", "box", ...(phone ? ["phone"] : []), ...(bottom ? ["devices"] : [])];
+  const ids = ["overview", "net", "internet", "box", "gpon", ...(phone ? ["phone"] : []), ...(bottom ? ["devices"] : [])];
   const focusable = ids.includes(open) ? open : ids[0];
   const tab = (id, extra = "", label = "", quiet = false) =>
     `<button role="tab"${quiet ? ' class="quiet"' : ""} tabindex="${id === focusable ? 0 : -1}" data-tab="${id}" aria-selected="${id === open}"${label ? ` aria-label="${escapeHtml(label)}"` : ""}>${icons ? `<span class="ni">${ic(NAV_ICONS[id])}${extra}</span><span class="nl">${escapeHtml(t.tabs[id])}</span>` : `${escapeHtml(t.tabs[id])}${extra}`}</button>`;
@@ -2780,9 +2780,10 @@ class FritzboxNetworkPanel extends HTMLElement {
   }
 
   async _loadGpon() {
-    if (this._state.gponBusy) return;
-    this._state.gponBusy = true;
     const entryId = this._entryId;
+    if (this._state.gponBusy && this._state.gponLoadingEntry === entryId) return;
+    this._state.gponBusy = true;
+    this._state.gponLoadingEntry = entryId;
     try {
       const registry = await this._hass.callWS({ type: "config/entity_registry/list" });
       if (this._entryId !== entryId) return;
@@ -2799,8 +2800,11 @@ class FritzboxNetworkPanel extends HTMLElement {
       this._state.gponError = err?.message ?? String(err);
       this._state.gponEntities = [];
     } finally {
-      this._state.gponBusy = false;
-      if (this._entryId === entryId && this._state.tab === "gpon") this._renderGponPage();
+      if (this._state.gponLoadingEntry === entryId) {
+        this._state.gponBusy = false;
+        this._state.gponLoadingEntry = null;
+        if (this._entryId === entryId && this._state.tab === "gpon") this._renderGponPage();
+      }
     }
   }
 
