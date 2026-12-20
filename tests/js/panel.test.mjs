@@ -1310,7 +1310,7 @@ test("the pool card is only offered to someone who may write, and warns before i
 test("the pages are tabs, the internet tab carries the state of the line, the gear of Manage the clean-up count", () => {
   const html = panel.renderNav({ tab: "internet", data: { internet: { connected: false } } }, t);
   const labels = [...html.matchAll(/<button[^>]*>([^<]+)/g)].map((m) => m[1]);
-  assert.deepEqual(labels, ["Übersicht", "Netzwerk", "Internet", "Box", "Telefon"]);
+  assert.deepEqual(labels, ["Übersicht", "Netzwerk", "Internet", "Box", "GPON / Glasfaser", "Telefon"]);
   assert.match(html, /data-tab="internet" aria-selected="true" aria-label="Internet, Getrennt"/);
   assert.match(html, /<i class="dot " aria-hidden="true"><\/i>/);
   assert.doesNotMatch(html, /data-tab="devices"/);
