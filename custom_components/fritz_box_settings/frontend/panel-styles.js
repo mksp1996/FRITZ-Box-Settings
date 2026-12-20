@@ -1937,6 +1937,7 @@ export const PANEL_CSS = `
   .stile.t-box { --tone: light-dark(#14806f, #4cc9b0); }
   .stile.t-wlan { --tone: light-dark(#0b7f95, #55c2d6); }
   .stile.t-phone { --tone: light-dark(#a56a00, #f2c27a); }
+  .stile.t-gpon { --tone: light-dark(#0f8b8d, #5fd0d2); }
   .stile:hover { border-color: color-mix(in srgb, var(--tone) 45%, var(--line)); }
   @media (prefers-reduced-motion: no-preference) { .stile:hover { transform: translateY(-2px); } }
   .stile .sico { position: absolute; top: 12px; right: 14px; width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, var(--tone) 16%, var(--surface)); color: var(--tone); }
