@@ -4,7 +4,7 @@ import { escapeHtml, noteOpen } from "./shared.js";
 import { ic } from "./icons.js";
 import { fill } from "./texts.js";
 
-const PLATFORM = "fritzbox_network";
+const PLATFORM = "fritz_box_settings";
 // the order of the rows: the tracker, what changes something, then what only reads
 const DOMAIN_ORDER = ["device_tracker", "switch", "button", "select", "update", "image", "binary_sensor", "sensor"];
 // what search/related answers with, and what the panel names of it
