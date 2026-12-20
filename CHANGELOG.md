@@ -1,5 +1,13 @@
 # Änderungsverlauf
 
+## 2.1.2 – 2026-12-20
+
+### Behoben
+
+- Korrigiert die Navigation der GPON-Dashboard-Kachel, sodass `#/gpon` die eigenständige GPON-Seite öffnet.
+- Ergänzt einen direkten GPON-Navigationseintrag und zeigt zusätzliche OMCI-Zähler auf der Glasfaser-Seite.
+
+
 ## 2.1.1 – 2026-12-20
 
 ### Hinzugefügt

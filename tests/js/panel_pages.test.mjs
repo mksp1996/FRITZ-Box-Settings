@@ -99,24 +99,25 @@ const typesOf = (calls) => calls.map((c) => c.type.replace("fritz_box_settings/"
 
 // ---------- tabs ----------
 
-test("there are the overview and three tabs, and the phone one; Wi-Fi, addresses and routes are pages of the network, VPN of the internet, the diagnosis of the box", () => {
+test("the overview, core tabs and optional phone tab are available; Wi-Fi, addresses and routes are pages of the network, VPN of the internet, the diagnosis of the box", () => {
   const nav = panel.renderNav({ tab: "wlan", data: {} }, t);
   const labels = [...nav.matchAll(/<button[^>]*data-tab="(\w+)"/g)].map((m) => m[1]);
-  assert.deepEqual(labels, ["overview", "net", "internet", "box", "phone"]);
+  assert.deepEqual(labels, ["overview", "net", "internet", "box", "gpon", "phone"]);
   // hidden by the reader, and FRITZ!Box Telefon not there: no phone tab
   const hidden = panel.renderNav({ tab: "wlan", data: {}, phoneHidden: true }, t);
-  assert.deepEqual([...hidden.matchAll(/<button[^>]*data-tab="(\w+)"/g)].map((m) => m[1]), ["overview", "net", "internet", "box"]);
+  assert.deepEqual([...hidden.matchAll(/<button[^>]*data-tab="(\w+)"/g)].map((m) => m[1]), ["overview", "net", "internet", "box", "gpon"]);
   // the bar at the bottom has the phone only where FRITZ!Box Telefon is found
   const bottom = (state) => [...panel.renderNav({ tab: "wlan", data: {}, ...state }, t, { icons: true, bottom: true }).matchAll(/data-tab="(\w+)"/g)].map((m) => m[1]);
-  assert.deepEqual(bottom({}), ["overview", "net", "internet", "box", "devices"]);
-  assert.deepEqual(bottom({ phoneFound: true }), ["overview", "net", "internet", "box", "phone", "devices"]);
-  assert.deepEqual(bottom({ phoneFound: true, phoneHidden: true }), ["overview", "net", "internet", "box", "phone", "devices"]);
+  assert.deepEqual(bottom({}), ["overview", "net", "internet", "box", "gpon", "devices"]);
+  assert.deepEqual(bottom({ phoneFound: true }), ["overview", "net", "internet", "box", "gpon", "phone", "devices"]);
+  assert.deepEqual(bottom({ phoneFound: true, phoneHidden: true }), ["overview", "net", "internet", "box", "gpon", "phone", "devices"]);
   // on the phone page without FRITZ!Box Telefon, the bottom bar still has a tab in the tab order
   assert.match(panel.renderNav({ tab: "phone", data: {} }, t, { bottom: true }), /^<button role="tab" tabindex="0" data-tab="overview" aria-selected="false"/);
   assert.match(nav, /data-tab="net" aria-selected="true"/);
   assert.deepEqual(panel.TAB_GROUPS.net, ["net", "wlan", "addresses", "routes"]);
   assert.deepEqual(panel.TAB_GROUPS.internet, ["internet", "volume", "ports", "vpn"]);
   assert.deepEqual(panel.TAB_GROUPS.box, ["box", "check", "log", "capture"]);
+  assert.deepEqual(panel.TAB_GROUPS.gpon, ["gpon"]);
   assert.equal(panel.TAB_GROUPS.diagnose, undefined);
   const sub = panel.renderSubTabs("wlan", t, { data: {} });
   assert.deepEqual([...sub.matchAll(/>([^<]+)<\/button>/g)].map((m) => m[1]), ["Geräte", "WLAN", "Adressen", "Routen"]);
@@ -146,7 +147,7 @@ test("VPN is offered only with WireGuard, switching over only while FRITZ!Box To
 
 test("the new pages are routes of their own, an old or unknown one leads to the overview", async () => {
   const shared = await import(`${base}shared.js`);
-  for (const page of ["wlan", "box", "migrate", "vpn", "addresses", "routes", "volume", "ports", "check", "log", "capture"]) assert.deepEqual(shared.routeFromHash(`#/${page}`), { tab: page, device: null });
+  for (const page of ["wlan", "box", "gpon", "migrate", "vpn", "addresses", "routes", "volume", "ports", "check", "log", "capture"]) assert.deepEqual(shared.routeFromHash(`#/${page}`), { tab: page, device: null });
   assert.deepEqual(shared.routeFromHash("#/nonsense"), { tab: "overview", device: null });
   // the diagnosis moved into the box: its old address opens the connection test
   assert.deepEqual(shared.routeFromHash("#/diagnose"), { tab: "check", device: null });

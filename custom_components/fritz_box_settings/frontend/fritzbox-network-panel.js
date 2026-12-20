@@ -308,6 +308,7 @@ export function renderNav(state, t, { icons = false, bottom = false, stale = 0 }
     tab("net"),
     tab("internet", dot, label),
     tab("box", boxNote ? `<i class="dot ${wrong ? "warn" : capturing ? "rec" : "buf"}" aria-hidden="true"></i>` : "", boxNote ? `${t.tabs.box}, ${boxNote}` : ""),
+    tab("gpon"),
     phone ? tab("phone", phoneExtra, phoneNote ? `${t.tabs.phone}, ${phoneNote}` : "", !state.phoneFound) : "",
     bottom ? tab("devices", stale ? `<em aria-hidden="true">${stale}</em>` : "", stale ? `${t.tabs.devices}, ${fill(t.manageStale, { n: stale })}` : "") : "",
   ].join("");

@@ -189,7 +189,7 @@ test("the phone tab is always there, quiet without fritzbox_phone and gone only 
   assert.match(panel.renderNav({ tab: "net", data: {}, phoneFound: false }, t), /<button role="tab" class="quiet" tabindex="-1" data-tab="phone" aria-selected="false">Telefon<\/button>/);
   assert.doesNotMatch(panel.renderNav({ tab: "net", data: {}, phoneFound: false, phoneHidden: true }, t), /data-tab="phone"/);
   const nav = panel.renderNav({ tab: "phone", data: {}, phoneFound: true, phoneUnread: 2 }, t);
-  assert.match(nav, /data-tab="box"[^>]*>Box<\/button><button role="tab" tabindex="0" data-tab="phone" aria-selected="true" aria-label="Telefon, 2 neue Nachrichten">Telefon<em>2<\/em><\/button>$/);
+  assert.match(nav, /data-tab="box"[^>]*>Box<\/button><button role="tab" tabindex="-1" data-tab="gpon" aria-selected="false">GPON \/ Glasfaser<\/button><button role="tab" tabindex="0" data-tab="phone" aria-selected="true" aria-label="Telefon, 2 neue Nachrichten">Telefon<em>2<\/em><\/button>$/);
   assert.deepEqual(shared.routeFromHash("#/phone"), { tab: "phone", device: null });
   assert.deepEqual(shared.routeFromHash("#/box/phone"), { tab: "phone", device: null });
   assert.deepEqual(shared.routeFromHash("#/box/nonsense"), { tab: "overview", device: null });
