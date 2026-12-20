@@ -114,9 +114,7 @@ class GponCoordinator(DataUpdateCoordinator[dict]):
         if self.use_tls and not self.verify_tls:
             kwargs["connector"] = aiohttp.TCPConnector(ssl=False)
         try:
-            kwargs["middlewares"] = [
-                aiohttp.DigestAuthMiddleware(self.username, self.password)
-            ]
+            kwargs["middlewares"] = [aiohttp.DigestAuthMiddleware(self.username, self.password)]
             return aiohttp.ClientSession(**kwargs)
         except (AttributeError, TypeError):
             kwargs.pop("middlewares", None)
@@ -144,9 +142,7 @@ class GponCoordinator(DataUpdateCoordinator[dict]):
                 raise UpdateFailed("Unbekanntes Format der FRITZ!Box-Login-Challenge.")
             iterations1, salt1 = int(parts[1]), bytes.fromhex(parts[2])
             iterations2, salt2 = int(parts[3]), bytes.fromhex(parts[4])
-            hash1 = hashlib.pbkdf2_hmac(
-                "sha256", self.password.encode("utf-8"), salt1, iterations1
-            )
+            hash1 = hashlib.pbkdf2_hmac("sha256", self.password.encode("utf-8"), salt1, iterations1)
             hash2 = hashlib.pbkdf2_hmac("sha256", hash1, salt2, iterations2)
             response_value = parts[4] + "$" + hash2.hex()
         else:
@@ -160,9 +156,7 @@ class GponCoordinator(DataUpdateCoordinator[dict]):
             response.raise_for_status()
             root = ET.fromstring(await response.text())
         values = {
-            _local(node.tag): (node.text or "").strip()
-            for node in root.iter()
-            if not list(node)
+            _local(node.tag): (node.text or "").strip() for node in root.iter() if not list(node)
         }
         sid = values.get("SID", "")
         if not sid or sid == "0000000000000000":
