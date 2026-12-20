@@ -190,13 +190,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: FritzNetworkConfigEntry)
     )
     entry.runtime_data = coordinator
 
-    # GPON telemetry is optional and must not prevent the regular integration from starting.
-    gpon_coordinator = GponCoordinator(hass, entry)
-    coordinator.gpon = gpon_coordinator
-    try:
-        await gpon_coordinator.async_refresh()
-    except Exception:  # noqa: BLE001
-        _LOGGER.warning("GPON-Telemetrie konnte beim Start nicht gelesen werden.", exc_info=True)
+    # GPON telemetry is opt-in: many FRITZ!Box models do not expose WANFiber,
+    # and probing it during every setup would create needless network traffic.
+    if entry.options.get("enable_gpon", False):
+        gpon_coordinator = GponCoordinator(hass, entry)
+        coordinator.gpon = gpon_coordinator
+        try:
+            await gpon_coordinator.async_refresh()
+        except Exception:  # noqa: BLE001
+            _LOGGER.warning("GPON-Telemetrie konnte beim Start nicht gelesen werden.", exc_info=True)
     captures = await CaptureManager.async_load(hass, entry.entry_id, client)
     hass.data.setdefault(KEY_CAPTURES, {})[entry.entry_id] = captures
     entry.async_on_unload(captures.async_flush)

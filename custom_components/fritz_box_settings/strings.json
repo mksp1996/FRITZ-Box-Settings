@@ -65,6 +65,7 @@
       "init": {
         "title": "FRITZ!Box network",
         "data": {
+          "enable_gpon": "Enable GPON/fiber telemetry",
           "scan_interval": "Polling interval (seconds)",
           "consider_home": "Consider home for (seconds)",
           "device_tracking": "Create presence entities (device trackers)",

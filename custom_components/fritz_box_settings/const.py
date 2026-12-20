@@ -5,6 +5,7 @@ from __future__ import annotations
 DOMAIN = "fritz_box_settings"
 
 CONF_USE_TLS = "use_tls"
+CONF_ENABLE_GPON = "enable_gpon"
 CONF_VERIFY_TLS = "verify_tls"
 
 CONF_SCAN_INTERVAL = "scan_interval"

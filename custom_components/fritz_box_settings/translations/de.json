@@ -65,6 +65,7 @@
       "init": {
         "title": "FRITZ-Box-Settings",
         "data": {
+          "enable_gpon": "GPON-/Glasfaser-Telemetrie aktivieren",
           "scan_interval": "Abfrageintervall (Sekunden)",
           "consider_home": "Als anwesend werten für (Sekunden)",
           "device_tracking": "Anwesenheits-Entitäten anlegen (Gerätetracker)",

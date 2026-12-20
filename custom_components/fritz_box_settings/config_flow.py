@@ -31,6 +31,7 @@ from .const import (
     CONF_ADOPT_NAMES,
     CONF_CONSIDER_HOME,
     CONF_DEVICE_TRACKING,
+    CONF_ENABLE_GPON,
     CONF_FILTER_DEVICES,
     CONF_FILTER_MODE,
     CONF_HIDDEN_MACS,
@@ -408,6 +409,9 @@ class FritzNetworkOptionsFlow(OptionsFlow):
                     CONF_SCAN_INTERVAL,
                     default=options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
                 ): vol.All(int, vol.Range(min=15, max=300)),
+                vol.Optional(
+                    CONF_ENABLE_GPON, default=options.get(CONF_ENABLE_GPON, False)
+                ): bool,
                 vol.Optional(
                     CONF_CONSIDER_HOME,
                     default=options.get(CONF_CONSIDER_HOME, DEFAULT_CONSIDER_HOME),
