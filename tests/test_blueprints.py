@@ -7,12 +7,9 @@ from homeassistant.util.yaml import parse_yaml
 import pytest
 
 BLUEPRINTS = sorted(
-    (
-        Path(__file__).parent.parent
-        / "blueprints"
-        / "automation"
-        / "fritz_box_settings"
-    ).glob("*.yaml")
+    (Path(__file__).parent.parent / "blueprints" / "automation" / "fritz_box_settings").glob(
+        "*.yaml"
+    )
 )
 
 
