@@ -1,5 +1,12 @@
 # Änderungsverlauf
 
+## 2.1.1 – 2026-12-20
+
+### Hinzugefügt
+
+- Ergänzt die GPON-/Glasfaser-Kachel in der Dashboard-Übersicht mit optischer Empfangsleistung, Sendeleistung und ausgehandelten Download-/Upload-Raten. Die Kachel verlinkt auf die Detailseite und erscheint nur bei aktivierter GPON-Telemetrie und verfügbaren Werten.
+
+
 ## 2.1.0 – 2026-12-20
 
 ### Hinzugefügt
