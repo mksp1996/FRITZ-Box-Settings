@@ -91,9 +91,7 @@ class GponCoordinator(DataUpdateCoordinator[dict]):
         self.password = entry.data[CONF_PASSWORD]
         self.use_tls = entry.data.get("use_tls", False)
         self.verify_tls = entry.data.get("verify_tls", False)
-        self.port = entry.data.get(CONF_PORT) or (
-            49443 if self.use_tls else DEFAULT_TR064_PORT
-        )
+        self.port = entry.data.get(CONF_PORT) or (49443 if self.use_tls else DEFAULT_TR064_PORT)
         scheme = "https" if self.use_tls else "http"
         self.base_url = f"{scheme}://{self.host}:{self.port}/"
         self.web_base_url = f"{scheme}://{self.host}/"
