@@ -61,6 +61,7 @@ from .const import (
     vpn_identifier,
 )
 from .coordinator import FritzNetworkConfigEntry, FritzNetworkCoordinator
+from .gpon_coordinator import GponCoordinator
 from .history import DeviceHistory
 from .latency import LatencyMonitor
 from .models import client_uid, legacy_client_uid
@@ -190,8 +191,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: FritzNetworkConfigEntry)
     entry.runtime_data = coordinator
 
     # GPON telemetry is optional and must not prevent the regular integration from starting.
-    from .gpon_coordinator import GponCoordinator
-
     gpon_coordinator = GponCoordinator(hass, entry)
     coordinator.gpon = gpon_coordinator
     try:

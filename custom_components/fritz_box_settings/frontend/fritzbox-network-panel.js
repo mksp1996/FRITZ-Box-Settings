@@ -1404,11 +1404,11 @@ class FritzboxNetworkPanel extends HTMLElement {
     if (signature !== this._signature) {
       this._signature = signature;
       this._renderDetail();
-      if (this._state.tab === "gpon") this._renderGponPage();
       if (this._state.data && this._state.tab === "net") {
         this._set("groupbar", renderGroupBar(this._state, this._t, this._hass));
       }
     }
+    if (this._state.tab === "gpon") this._renderGponPage();
   }
 
   _selected() {

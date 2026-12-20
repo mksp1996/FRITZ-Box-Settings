@@ -1420,6 +1420,11 @@ GPON_SENSORS = {
     "tx_power_min": ("TX-Grenzwert Minimum", "mdi:arrow-down-bold", "dBm"),
     "tx_power_max": ("TX-Grenzwert Maximum", "mdi:arrow-up-bold", "dBm"),
     "fiber_mode": ("Glasfasermodus", "mdi:fiber-optic", None),
+    "sfp_temperature": ("Glasfaser-Lasertemperatur", "mdi:thermometer", "°C"),
+    "sfp_connection_status": ("Glasfaser-SFP-Verbindungsstatus", "mdi:lan-connect", None),
+    "sfp_voltage": ("SFP-Versorgungsspannung", "mdi:flash", "V"),
+    "sfp_tx_bias_current": ("SFP-Sendestrom", "mdi:current-dc", "mA"),
+    "sfp_connector": ("SFP-Steckverbinder", "mdi:ethernet", None),
     "module_manufacturer": ("SFP-Hersteller", "mdi:factory", None),
     "module_type": ("SFP-Typ", "mdi:ethernet", None),
     "module_serial_number": ("SFP-Seriennummer", "mdi:identifier", None),
@@ -1452,6 +1457,11 @@ GPON_SENSORS = {
     "best_train_state": ("Glasfaser Trainingsstatus", "mdi:check-network-outline", None),
     "resyncs": ("Glasfaser Resynchronisierungen", "mdi:sync-alert", "resyncs"),
     "minutes_in_showtime": ("Glasfaser Showtime-Dauer", "mdi:timer-outline", "min"),
+    "utilization_total_download_pct": ("Glasfaser-Gesamtauslastung Download", "mdi:chart-line", "%"),
+    "utilization_total_upload_pct": ("Glasfaser-Gesamtauslastung Upload", "mdi:chart-line", "%"),
+    "utilization_own_download_pct": ("Eigener Glasfaser-Anteil Download", "mdi:chart-line", "%"),
+    "utilization_own_upload_pct": ("Eigener Glasfaser-Anteil Upload", "mdi:chart-line", "%"),
+    "utilization_own_theoretical_max_upload_pct": ("Eigener Anteil theoretisches Maximum Upload", "mdi:chart-line", "%"),
 }
 
 
@@ -1474,11 +1484,12 @@ class GponSensor(CoordinatorEntity, SensorEntity):
 
     @property
     def available(self) -> bool:
-        return super().available and self.key in self.coordinator.data
+        return super().available and isinstance(self.coordinator.data, dict) and self.key in self.coordinator.data
 
     @property
     def native_value(self):
-        item = self.coordinator.data.get(self.key)
+        data = self.coordinator.data or {}
+        item = data.get(self.key)
         if not isinstance(item, dict):
             return None
         value = item.get("value")
@@ -1490,5 +1501,6 @@ class GponSensor(CoordinatorEntity, SensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        item = self.coordinator.data.get(self.key, {})
+        data = self.coordinator.data or {}
+        item = data.get(self.key, {})
         return {"tr064_field": item.get("source") if isinstance(item, dict) else None}
