@@ -130,9 +130,7 @@ class GponCoordinator(DataUpdateCoordinator[dict]):
             response.raise_for_status()
             root = ET.fromstring(await response.text())
         values = {
-            _local(node.tag): (node.text or "").strip()
-            for node in root.iter()
-            if not list(node)
+            _local(node.tag): (node.text or "").strip() for node in root.iter() if not list(node)
         }
         challenge = values.get("Challenge", "")
         sid = values.get("SID", "")
@@ -178,10 +176,7 @@ class GponCoordinator(DataUpdateCoordinator[dict]):
         for service in root.iter():
             if _local(service.tag) != "service":
                 continue
-            fields = {
-                _local(child.tag): (child.text or "").strip()
-                for child in service
-            }
+            fields = {_local(child.tag): (child.text or "").strip() for child in service}
             service_type = fields.get("serviceType", "")
             control = fields.get("controlURL")
             if "X_AVM-DE_WANFiber" in service_type and control:
@@ -204,9 +199,7 @@ class GponCoordinator(DataUpdateCoordinator[dict]):
             "Content-Type": 'text/xml; charset="utf-8"',
             "SOAPAction": '"' + self._service_type + "#" + action + '"',
         }
-        async with session.post(
-            self._control_url, data=body.encode(), headers=headers
-        ) as response:
+        async with session.post(self._control_url, data=body.encode(), headers=headers) as response:
             if response.status >= 400:
                 raise UpdateFailed(f"WANFiber {action}: HTTP {response.status}")
             text = await response.text()
