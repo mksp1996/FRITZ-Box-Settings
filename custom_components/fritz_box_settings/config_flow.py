@@ -409,9 +409,7 @@ class FritzNetworkOptionsFlow(OptionsFlow):
                     CONF_SCAN_INTERVAL,
                     default=options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
                 ): vol.All(int, vol.Range(min=15, max=300)),
-                vol.Optional(
-                    CONF_ENABLE_GPON, default=options.get(CONF_ENABLE_GPON, False)
-                ): bool,
+                vol.Optional(CONF_ENABLE_GPON, default=options.get(CONF_ENABLE_GPON, False)): bool,
                 vol.Optional(
                     CONF_CONSIDER_HOME,
                     default=options.get(CONF_CONSIDER_HOME, DEFAULT_CONSIDER_HOME),
