@@ -2784,14 +2784,16 @@ class FritzboxNetworkPanel extends HTMLElement {
 
   async _loadGpon() {
     const entryId = this._entryId;
-    if (Array.isArray(this._state.gponEntities)) return;
+    if (this._state.gponEntitiesEntry === entryId && Array.isArray(this._state.gponEntities)) return;
     if (this._state.gponBusy && this._state.gponLoadingEntry === entryId) return;
+    this._state.gponEntities = null;
     this._state.gponBusy = true;
     this._state.gponLoadingEntry = entryId;
     try {
       const registry = await this._hass.callWS({ type: "config/entity_registry/list" });
       if (this._entryId !== entryId) return;
       const prefix = `${entryId}_gpon_`;
+      this._state.gponEntitiesEntry = entryId;
       this._state.gponEntities = registry
         .filter((entity) => entity.platform === DOMAIN && entity.unique_id.startsWith(prefix))
         .map((entity) => ({
@@ -2802,6 +2804,7 @@ class FritzboxNetworkPanel extends HTMLElement {
       this._state.gponError = "";
     } catch (err) {
       this._state.gponError = err?.message ?? String(err);
+      this._state.gponEntitiesEntry = entryId;
       this._state.gponEntities = [];
     } finally {
       if (this._state.gponLoadingEntry === entryId) {
