@@ -1513,6 +1513,7 @@ class FritzboxNetworkPanel extends HTMLElement {
           <div id="addresses-view" hidden></div>
           <div id="routes-view" hidden></div>
           <div id="box-view" hidden></div>
+          <div id="gpon-view" hidden></div>
           <div id="phone-view" hidden></div>
           <div id="wlan-view" hidden></div>
           <div id="migrate-view" hidden></div>
@@ -1694,7 +1695,7 @@ class FritzboxNetworkPanel extends HTMLElement {
     const onDevice = tab === "net" && Boolean(state.sel);
     netView.hidden = !ready || tab !== "net" || onDevice;
     root.querySelector("#device-view").hidden = !ready || !onDevice;
-    for (const page of ["overview", "internet", "volume", "ports", "vpn", "box", "check", "log", "capture", "phone", "wlan", "addresses", "routes", "cleanup", "filter", "migrate", "look"]) {
+    for (const page of ["overview", "internet", "volume", "ports", "vpn", "box", "gpon", "check", "log", "capture", "phone", "wlan", "addresses", "routes", "cleanup", "filter", "migrate", "look"]) {
       root.querySelector(`#${page}-view`).hidden = !ready || tab !== page;
     }
     root.querySelector("#live-chip").hidden = !ready;
@@ -2821,7 +2822,7 @@ class FritzboxNetworkPanel extends HTMLElement {
 
   _renderGponPage() {
     this._set(
-      "body",
+      "gpon-view",
       renderGponPage(this._state.gponEntities ?? [], this._hass, {
         language: this._hass?.language,
         loading: Boolean(this._state.gponBusy),
