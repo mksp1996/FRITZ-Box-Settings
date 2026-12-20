@@ -215,7 +215,7 @@ function spread(values) {
  * "ok", "warn", "bad" or "" for none. spark is the course of the value ({ values, min }) for the
  * line below it, seg the parts of a whole ([{ key, n }]) for the phone, bar a share in percent.
  */
-export function overviewTiles(state, t, { now = Date.now(), language } = {}) {
+export function overviewTiles(state, t, { now = Date.now(), language, gpon } = {}) {
   const o = t.overview.tiles;
   const data = state?.data ?? {};
   const tiles = [];
@@ -271,6 +271,24 @@ export function overviewTiles(state, t, { now = Date.now(), language } = {}) {
     const rings = ring?.running && !ring.problems?.length ? counted(o, "recording", ring.running) : "";
     const recording = [ring?.captures?.length ? o.capturing : "", rings].filter(Boolean).join(" · ");
     tiles.push({ id: "box", href: pageHash("box"), label: t.tabs.box, value, unit, sub: [loads.join(" · ") || model || o.notRead, recording].filter(Boolean).join(" · "), tone: "", ...(Array.isArray(state?.boxSpark) && state.boxSpark.filter((p) => typeof p[1] === "number").length > 1 ? { spark: { values: state.boxSpark.map((p) => p[1]), min: 0, max: 100, pts: state.boxSpark, unit: "%" } } : { bar: typeof info?.cpu_load === "number" ? info.cpu_load : null }) });
+  }
+  // GPON: optical receive level first, with TX power and negotiated rates below it.
+  if (gpon?.primary) {
+    const details = [
+      gpon.tx ? `TX ${gpon.tx}` : "",
+      gpon.down ? `↓ ${gpon.down}` : "",
+      gpon.up ? `↑ ${gpon.up}` : "",
+    ].filter(Boolean);
+    tiles.push({
+      id: "gpon",
+      href: pageHash("gpon"),
+      label: t.tabs.gpon,
+      value: gpon.primary.value,
+      unit: gpon.primary.unit,
+      sub: details.join(" · ") || gpon.status || "",
+      tone: gpon.tone ?? "",
+      ...(typeof gpon.utilization === "number" && Number.isFinite(gpon.utilization) ? { bar: gpon.utilization } : {}),
+    });
   }
   // the phone: the calls of today by kind and the new messages; the missed ones where today is not known
   if (state?.phoneFound) {
@@ -349,7 +367,7 @@ function todayHtml(events, t, now, language) {
   return `<div class="evsec" role="group" aria-labelledby="ov-today"><h3 class="label" id="ov-today">${escapeHtml(o.title)}</h3>${list}</div>`;
 }
 
-const TILE_ICONS = { internet: "globe", net: "network", box: "router", wlan: "wifi", phone: "phone" };
+const TILE_ICONS = { internet: "globe", net: "network", box: "router", wlan: "wifi", phone: "phone", gpon: "ap" };
 
 const SPARK = { width: 120, height: 34 };
 

@@ -77,6 +77,19 @@ test("nothing stands out: no notes, and the tiles say what is there", () => {
   assert.doesNotMatch(overview.renderOverview(state, { t, now: NOW, canWrite: false }), /data-act="reconnect"/);
 });
 
+test("the overview adds a GPON tile with optical power and negotiated rates when GPON is enabled", () => {
+  const state = { data: { clients: [], nodes: [], internet: { connected: true } } };
+  const gpon = { primary: { value: "-18,4", unit: "dBm" }, tx: "2,1 dBm", down: "2,5 Gbit/s", up: "1 Gbit/s", utilization: 23 };
+  const tiles = overview.overviewTiles(state, t, { now: NOW, language: "de", gpon });
+  const tile = tiles.find((item) => item.id === "gpon");
+  assert.deepEqual(tile, {
+    id: "gpon", href: "#/gpon", label: "GPON / Glasfaser", value: "-18,4", unit: "dBm",
+    sub: "TX 2,1 dBm · ↓ 2,5 Gbit/s · ↑ 1 Gbit/s", tone: "", bar: 23,
+  });
+  assert.ok(overview.renderOverview(state, { t, now: NOW, language: "de", gpon }).includes('class="stile t-gpon" href="#/gpon"'));
+  assert.equal(overview.overviewTiles(state, t, { now: NOW, language: "de" }).some((item) => item.id === "gpon"), false);
+});
+
 test("the notes of all pages come together in one list, the most serious first, each with the page that deals with it", () => {
   const state = {
     threshold: -75,

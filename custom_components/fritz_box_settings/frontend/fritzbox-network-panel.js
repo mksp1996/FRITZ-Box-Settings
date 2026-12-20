@@ -757,7 +757,10 @@ class FritzboxNetworkPanel extends HTMLElement {
 
   /** Fetches what the page just opened needs. */
   _enterTab() {
-    if (this._state.tab === "overview") this._loadOverview();
+    if (this._state.tab === "overview") {
+      this._loadOverview();
+      this._loadGpon();
+    }
     else if (this._state.tab === "cleanup") this._loadCleanup();
     else if (this._state.tab === "filter") this._loadFilter();
     else if (this._state.tab === "ports") this._loadPorts();
@@ -2781,13 +2784,16 @@ class FritzboxNetworkPanel extends HTMLElement {
 
   async _loadGpon() {
     const entryId = this._entryId;
+    if (this._state.gponEntitiesEntry === entryId && Array.isArray(this._state.gponEntities)) return;
     if (this._state.gponBusy && this._state.gponLoadingEntry === entryId) return;
+    this._state.gponEntities = null;
     this._state.gponBusy = true;
     this._state.gponLoadingEntry = entryId;
     try {
       const registry = await this._hass.callWS({ type: "config/entity_registry/list" });
       if (this._entryId !== entryId) return;
       const prefix = `${entryId}_gpon_`;
+      this._state.gponEntitiesEntry = entryId;
       this._state.gponEntities = registry
         .filter((entity) => entity.platform === DOMAIN && entity.unique_id.startsWith(prefix))
         .map((entity) => ({
@@ -2798,12 +2804,16 @@ class FritzboxNetworkPanel extends HTMLElement {
       this._state.gponError = "";
     } catch (err) {
       this._state.gponError = err?.message ?? String(err);
+      this._state.gponEntitiesEntry = entryId;
       this._state.gponEntities = [];
     } finally {
       if (this._state.gponLoadingEntry === entryId) {
         this._state.gponBusy = false;
         this._state.gponLoadingEntry = null;
-        if (this._entryId === entryId && this._state.tab === "gpon") this._renderGponPage();
+        if (this._entryId === entryId) {
+          if (this._state.tab === "gpon") this._renderGponPage();
+          else if (this._state.tab === "overview") this._renderOverview();
+        }
       }
     }
   }
@@ -3422,9 +3432,32 @@ class FritzboxNetworkPanel extends HTMLElement {
 
   _renderOverview() {
     const state = this._state;
+    const language = this._hass?.language;
+    const readGpon = (key) => {
+      const entity = state.gponEntities?.find((item) => item.key === key);
+      const value = entity ? this._hass?.states?.[entity.entity_id] : null;
+      if (!value || ["unknown", "unavailable"].includes(value.state)) return null;
+      const number = Number(value.state);
+      const formatted = value.state.trim() !== "" && Number.isFinite(number)
+        ? new Intl.NumberFormat(language?.startsWith("de") ? "de-DE" : undefined, { maximumFractionDigits: 2 }).format(number)
+        : value.state;
+      return { value: formatted, unit: value.attributes?.unit_of_measurement ?? "" };
+    };
+    const rx = readGpon("rx_power");
+    const tx = readGpon("tx_power");
+    const down = readGpon("connection_rate_down");
+    const up = readGpon("connection_rate_up");
+    const utilization = readGpon("utilization_total_download_pct");
+    const gpon = rx || down ? {
+      primary: rx ?? down,
+      tx: tx ? [tx.value, tx.unit].filter(Boolean).join(" ") : "",
+      down: down ? [down.value, down.unit].filter(Boolean).join(" ") : "",
+      up: up ? [up.value, up.unit].filter(Boolean).join(" ") : "",
+      utilization: utilization ? Number(utilization.value.replace(",", ".")) : null,
+    } : null;
     this._set(
       "overview-view",
-      renderOverview(state, { t: this._t, language: this._hass?.language, now: Date.now(), canWrite: Boolean(state.data?.can_write), rescanBusy: this._rescanBusy, guestBusy: state.wlanBusy.has("guest") })
+      renderOverview(state, { t: this._t, language, gpon, now: Date.now(), canWrite: Boolean(state.data?.can_write), rescanBusy: this._rescanBusy, guestBusy: state.wlanBusy.has("guest") })
     );
   }
 
