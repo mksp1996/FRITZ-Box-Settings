@@ -15,7 +15,7 @@ async def _setup(hass, entry):
 
 async def _call(client, entry, command, **data):
     await client.send_json_auto_id(
-        {"type": f"fritzbox_network/{command}", "entry_id": entry.entry_id, **data}
+        {"type": f"fritz_box_settings/{command}", "entry_id": entry.entry_id, **data}
     )
     return await client.receive_json()
 

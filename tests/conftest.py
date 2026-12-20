@@ -10,8 +10,8 @@ from fritzconnection.core.exceptions import FritzActionError
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.fritzbox_network.const import DOMAIN
-from custom_components.fritzbox_network.models import (
+from custom_components.fritz_box_settings.const import DOMAIN
+from custom_components.fritz_box_settings.models import (
     PortRule,
     WifiNetwork,
     parse_hosts,
@@ -428,9 +428,10 @@ def _enable_custom_integrations(enable_custom_integrations):
 def fake_client():
     client = FakeClient()
     with (
-        patch("custom_components.fritzbox_network.FritzNetworkClient", return_value=client),
+        patch("custom_components.fritz_box_settings.FritzNetworkClient", return_value=client),
         patch(
-            "custom_components.fritzbox_network.config_flow.FritzNetworkClient", return_value=client
+            "custom_components.fritz_box_settings.config_flow.FritzNetworkClient",
+            return_value=client,
         ),
     ):
         yield client

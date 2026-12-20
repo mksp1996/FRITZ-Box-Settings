@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-DOMAIN = "fritzbox_network"
+DOMAIN = "fritz_box_settings"
 
 CONF_USE_TLS = "use_tls"
 CONF_VERIFY_TLS = "verify_tls"

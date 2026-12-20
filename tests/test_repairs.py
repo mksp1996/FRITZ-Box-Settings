@@ -6,8 +6,8 @@ from homeassistant.helpers import device_registry as dr, issue_registry as ir
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC
 from homeassistant.util import dt as dt_util
 
-from custom_components.fritzbox_network.const import DOMAIN
-from custom_components.fritzbox_network.repairs import (
+from custom_components.fritz_box_settings.const import DOMAIN
+from custom_components.fritz_box_settings.repairs import (
     StaleDevicesFlow,
     async_create_fix_flow,
     async_update_stale_issue,

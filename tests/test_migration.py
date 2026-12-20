@@ -6,7 +6,7 @@ from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
 )
 
-from custom_components.fritzbox_network.migration import (
+from custom_components.fritz_box_settings.migration import (
     MigrationRefused,
     async_journal,
     async_run,
@@ -16,11 +16,11 @@ from custom_components.fritzbox_network.migration import (
     repeater_counterpart,
     scan,
 )
-from custom_components.fritzbox_network.models import PortRule
+from custom_components.fritz_box_settings.models import PortRule
 
 from .conftest import LAN
 
-COMMAND = "fritzbox_network/migrate/scan"
+COMMAND = "fritz_box_settings/migrate/scan"
 SERIAL = "SERIAL1"
 
 
@@ -149,7 +149,7 @@ async def test_two_core_entities_for_one_counterpart_are_a_conflict(hass, fake_c
         "sensor", "fritz", f"{SERIAL}-kb_s_sent-copy", config_entry=second_entry
     )
     # the same counterpart claimed by a second entity
-    from custom_components.fritzbox_network import migration
+    from custom_components.fritz_box_settings import migration
 
     original = migration.counterpart
 
@@ -293,7 +293,7 @@ async def test_taking_over_copies_what_the_core_entity_has_and_changes_nothing_e
     # ours keeps its id, platform and unique id; it got what it lacked
     assert (after.entity_id, after.platform, after.unique_id) == (
         ours.entity_id,
-        "fritzbox_network",
+        "fritz_box_settings",
         ours.unique_id,
     )
     assert (after.name, after.icon) == ("My line", "mdi:lan")
@@ -407,12 +407,12 @@ async def test_the_panel_runs_and_undoes_the_takeover(hass, hass_ws_client, fake
     assert preview["done"] is None
 
     await client.send_json_auto_id(
-        {"type": "fritzbox_network/migrate/run", "entry_id": entry.entry_id, "token": "stale"}
+        {"type": "fritz_box_settings/migrate/run", "entry_id": entry.entry_id, "token": "stale"}
     )
     assert (await client.receive_json())["error"]["code"] == "changed"
     await client.send_json_auto_id(
         {
-            "type": "fritzbox_network/migrate/run",
+            "type": "fritz_box_settings/migrate/run",
             "entry_id": entry.entry_id,
             "token": preview["token"],
         }
@@ -423,7 +423,7 @@ async def test_the_panel_runs_and_undoes_the_takeover(hass, hass_ws_client, fake
     await client.send_json_auto_id({"type": COMMAND, "entry_id": entry.entry_id})
     assert (await client.receive_json())["result"]["done"]["count"] == 1
     await client.send_json_auto_id(
-        {"type": "fritzbox_network/migrate/undo", "entry_id": entry.entry_id}
+        {"type": "fritz_box_settings/migrate/undo", "entry_id": entry.entry_id}
     )
     assert (await client.receive_json())["result"]["back"] == 1
 

@@ -6,7 +6,7 @@ from datetime import timedelta
 from homeassistant.util import dt as dt_util
 import pytest
 
-from custom_components.fritzbox_network.const import DOMAIN
+from custom_components.fritz_box_settings.const import DOMAIN
 
 from .conftest import BOX, LAN, OFFLINE, WLAN
 
@@ -345,9 +345,9 @@ async def test_a_box_that_cannot_be_reached_is_an_answer_not_a_trace_on_the_addr
     fake_client.get_ip_reservation = lambda mac: off()
 
     for command, data in (
-        ("fritzbox_network/address/overview", {}),
-        ("fritzbox_network/device/ip", {"mac": LAN}),
-        ("fritzbox_network/address/pool", {"first": "192.168.178.20", "last": "192.168.178.200"}),
+        ("fritz_box_settings/address/overview", {}),
+        ("fritz_box_settings/device/ip", {"mac": LAN}),
+        ("fritz_box_settings/address/pool", {"first": "192.168.178.20", "last": "192.168.178.200"}),
     ):
         result = await _call(client, command, entry_id=entry.entry_id, **data)
         assert result["success"] is False, command

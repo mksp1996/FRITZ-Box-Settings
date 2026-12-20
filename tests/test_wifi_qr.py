@@ -5,7 +5,7 @@ import logging
 from homeassistant.components.image import async_get_image
 from homeassistant.helpers import entity_registry as er
 
-from custom_components.fritzbox_network.wifi_qr import security_of, wifi_qr_png
+from custom_components.fritz_box_settings.wifi_qr import security_of, wifi_qr_png
 
 ENTITY = "image.fritz_network_guest_wifi_qr"
 
@@ -77,7 +77,7 @@ async def test_a_new_password_makes_the_picture_again_at_once(hass, fake_client,
 
     fake_client.qr = b"\x89PNG-2"
     await hass.services.async_call(
-        "fritzbox_network",
+        "fritz_box_settings",
         "set_guest_wifi_password",
         {"password": "ein neues passwort"},
         blocking=True,
@@ -105,7 +105,7 @@ async def test_there_is_no_qr_image_without_the_right_to_change_settings(hass, f
 async def test_an_error_of_the_box_leaves_no_picture_and_no_password_in_the_log(
     hass, fake_client, entry, caplog
 ):
-    caplog.set_level(logging.DEBUG, logger="custom_components.fritzbox_network.image")
+    caplog.set_level(logging.DEBUG, logger="custom_components.fritz_box_settings.image")
     await _setup(hass, entry)
     await _turn_on(hass, entry)
     fake_client.fail_actions = True
@@ -122,7 +122,7 @@ async def test_an_error_of_the_box_leaves_no_picture_and_no_password_in_the_log(
 def test_the_client_asks_for_the_password_only_of_a_network_that_has_one():
     from unittest.mock import MagicMock
 
-    from custom_components.fritzbox_network.api import FritzNetworkClient
+    from custom_components.fritz_box_settings.api import FritzNetworkClient
 
     def make(beacon):
         client = FritzNetworkClient("192.168.178.1", None, "user", "secret")

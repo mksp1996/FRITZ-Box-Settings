@@ -7,7 +7,7 @@ from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC
 from pytest_homeassistant_custom_component.common import async_capture_events
 
-from custom_components.fritzbox_network.vendor import async_load, vendor_of
+from custom_components.fritz_box_settings.vendor import async_load, vendor_of
 
 ESP = "24:0a:c4:00:00:01"
 
@@ -59,7 +59,7 @@ async def test_no_vendor_by_default(hass, fake_client, entry):
 
 async def test_the_new_device_event_carries_the_vendor(hass, fake_client, entry):
     hass.config_entries.async_update_entry(entry, options={"show_vendor": True})
-    events = async_capture_events(hass, "fritzbox_network_new_device")
+    events = async_capture_events(hass, "fritz_box_settings_new_device")
     coordinator = await _setup(hass, entry)
 
     fake_client.hosts = [*fake_client.hosts, _esp_host(fake_client)]
@@ -80,7 +80,7 @@ async def test_the_panel_shows_the_vendor_whatever_the_option_says(
 
     client = await hass_ws_client(hass)
     await client.send_json_auto_id(
-        {"type": "fritzbox_network/subscribe_topology", "entry_id": entry.entry_id}
+        {"type": "fritz_box_settings/subscribe_topology", "entry_id": entry.entry_id}
     )
     await client.receive_json()
     event = await client.receive_json()

@@ -1,12 +1,12 @@
 blueprint:
-  name: FRITZ!Box Cockpit – notify about a new device
+  name: FRITZ-Box-Settings – notify about a new device
   description: >-
     Sends a notification when the FRITZ!Box lists a device it did not list before.
     Devices that joined while Home Assistant was down and devices excluded by a
     filter are not announced.
   domain: automation
   author: bertel2020
-  source_url: https://github.com/bertel2020/HA-fritzbox_network/blob/main/blueprints/automation/fritzbox_network/new_device_notification.yaml
+  source_url: https://github.com/mksp1996/FRITZ-Box-Settings/blob/main/blueprints/automation/fritz_box_settings/new_device_notification.yaml
   homeassistant:
     min_version: "2024.10.0"
   input:
@@ -30,7 +30,7 @@ variables:
 
 triggers:
   - trigger: event
-    event_type: fritzbox_network_new_device
+    event_type: fritz_box_settings_new_device
 
 actions:
   - action: notify.send_message

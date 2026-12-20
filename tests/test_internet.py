@@ -10,14 +10,14 @@ from homeassistant.util import dt as dt_util
 import pytest
 from pytest_homeassistant_custom_component.common import async_capture_events
 
-from custom_components.fritzbox_network import coordinator as coordinator_module
-from custom_components.fritzbox_network.coordinator import FritzNetworkCoordinator
-from custom_components.fritzbox_network.diagnostics import async_get_config_entry_diagnostics
-from custom_components.fritzbox_network.models import parse_firmware, parse_internet, spectrum
+from custom_components.fritz_box_settings import coordinator as coordinator_module
+from custom_components.fritz_box_settings.coordinator import FritzNetworkCoordinator
+from custom_components.fritz_box_settings.diagnostics import async_get_config_entry_diagnostics
+from custom_components.fritz_box_settings.models import parse_firmware, parse_internet, spectrum
 
 from .conftest import INTERNET_FAST, INTERNET_SLOW
 
-COMMAND = "fritzbox_network/subscribe_topology"
+COMMAND = "fritz_box_settings/subscribe_topology"
 
 
 async def _setup(hass, entry):
@@ -148,8 +148,8 @@ async def test_a_counter_that_wrapped_around_still_gives_a_rate(hass, fake_clien
 async def test_a_new_connection_is_noted_with_its_new_address(hass, fake_client, entry):
     coordinator = await _setup(hass, entry)
     assert not coordinator.internet_events
-    reconnected = async_capture_events(hass, "fritzbox_network_internet_reconnected")
-    changed = async_capture_events(hass, "fritzbox_network_internet_ip_changed")
+    reconnected = async_capture_events(hass, "fritz_box_settings_internet_reconnected")
+    changed = async_capture_events(hass, "fritz_box_settings_internet_ip_changed")
 
     fake_client.internet_fast["GetStatusInfo"]["NewUptime"] = 20
     fake_client.internet_slow["GetExternalIPAddress"]["NewExternalIPAddress"] = "203.0.113.99"
@@ -348,8 +348,8 @@ async def test_the_sensors_come_when_the_box_starts_telling(hass, fake_client, e
 
 async def test_a_lost_connection_is_announced_once(hass, fake_client, entry):
     coordinator = await _setup(hass, entry)
-    lost = async_capture_events(hass, "fritzbox_network_internet_disconnected")
-    back = async_capture_events(hass, "fritzbox_network_internet_reconnected")
+    lost = async_capture_events(hass, "fritz_box_settings_internet_disconnected")
+    back = async_capture_events(hass, "fritz_box_settings_internet_reconnected")
 
     fake_client.internet_fast["GetStatusInfo"]["NewConnectionStatus"] = "Disconnected"
     await _poll(hass, coordinator)
@@ -363,7 +363,7 @@ async def test_a_lost_connection_is_announced_once(hass, fake_client, entry):
 
 
 async def test_the_first_reading_announces_nothing(hass, fake_client, entry):
-    events = async_capture_events(hass, "fritzbox_network_internet_ip_changed")
+    events = async_capture_events(hass, "fritz_box_settings_internet_ip_changed")
     await _setup(hass, entry)
     assert not events
 
@@ -375,11 +375,11 @@ async def test_the_panel_can_reconnect_and_restart_the_box(
     client = await hass_ws_client(hass)
 
     await client.send_json_auto_id(
-        {"type": "fritzbox_network/internet/reconnect", "entry_id": entry.entry_id}
+        {"type": "fritz_box_settings/internet/reconnect", "entry_id": entry.entry_id}
     )
     assert (await client.receive_json())["success"]
     await client.send_json_auto_id(
-        {"type": "fritzbox_network/box/reboot", "entry_id": entry.entry_id}
+        {"type": "fritz_box_settings/box/reboot", "entry_id": entry.entry_id}
     )
     assert (await client.receive_json())["success"]
     assert ("reconnect",) in fake_client.calls and ("reboot",) in fake_client.calls
@@ -431,7 +431,7 @@ async def test_a_user_without_the_right_cannot_interrupt_the_network(
     client = await hass_ws_client(hass)
 
     await client.send_json_auto_id(
-        {"type": "fritzbox_network/internet/reconnect", "entry_id": entry.entry_id}
+        {"type": "fritz_box_settings/internet/reconnect", "entry_id": entry.entry_id}
     )
     result = await client.receive_json()
     assert not result["success"] and result["error"]["code"] == "unauthorized"
@@ -446,7 +446,7 @@ async def test_a_refusal_of_the_box_goes_back_to_the_panel(
     client = await hass_ws_client(hass)
 
     await client.send_json_auto_id(
-        {"type": "fritzbox_network/box/reboot", "entry_id": entry.entry_id}
+        {"type": "fritz_box_settings/box/reboot", "entry_id": entry.entry_id}
     )
     result = await client.receive_json()
     assert not result["success"] and "refused" in result["error"]["message"]
@@ -455,7 +455,7 @@ async def test_a_refusal_of_the_box_goes_back_to_the_panel(
 async def test_an_unknown_box_is_refused(hass, hass_ws_client, fake_client, entry):
     await _setup(hass, entry)
     client = await hass_ws_client(hass)
-    await client.send_json_auto_id({"type": "fritzbox_network/box/reboot", "entry_id": "nope"})
+    await client.send_json_auto_id({"type": "fritz_box_settings/box/reboot", "entry_id": "nope"})
     assert (await client.receive_json())["error"]["code"] == "not_found"
 
 
@@ -466,11 +466,11 @@ async def test_a_weak_line_for_an_hour_is_a_repair_that_goes_away(hass, fake_cli
     registry = ir.async_get(hass)
     # low, but not for long
     assert coordinator.internet_low_margin_since is not None
-    assert registry.async_get_issue("fritzbox_network", issue) is None
+    assert registry.async_get_issue("fritz_box_settings", issue) is None
 
     coordinator.internet_low_margin_since = dt_util.utcnow() - timedelta(hours=2)
     await _poll(hass, coordinator)
-    created = registry.async_get_issue("fritzbox_network", issue)
+    created = registry.async_get_issue("fritz_box_settings", issue)
     assert created is not None and created.translation_placeholders == {
         "margin": "8",
         "limit": "10",
@@ -480,7 +480,7 @@ async def test_a_weak_line_for_an_hour_is_a_repair_that_goes_away(hass, fake_cli
     fake_client.internet_slow["X_AVM-DE_GetDSLInfo"]["NewDownstreamNoiseMargin"] = 170
     coordinator._polls = 0  # the line is read again at this poll
     await _poll(hass, coordinator)
-    assert registry.async_get_issue("fritzbox_network", issue) is None
+    assert registry.async_get_issue("fritz_box_settings", issue) is None
     assert coordinator.internet_low_margin_since is None
 
 
@@ -504,10 +504,10 @@ async def test_a_connection_that_keeps_dropping_is_a_repair(hass, fake_client, e
     for value in (100, 10, 100, 10, 100, 10, 100, 10, 100, 10):
         uptime["NewUptime"] = value
         await _poll(hass, coordinator)
-    assert registry.async_get_issue("fritzbox_network", issue) is not None
+    assert registry.async_get_issue("fritz_box_settings", issue) is not None
 
     await hass.config_entries.async_unload(entry.entry_id)
-    assert registry.async_get_issue("fritzbox_network", issue) is None
+    assert registry.async_get_issue("fritz_box_settings", issue) is None
 
 
 async def test_the_guest_wifi_is_a_switch_that_shows_the_change_at_once(hass, fake_client, entry):
@@ -796,7 +796,7 @@ async def test_a_box_without_upnp_status_is_a_repair_and_not_a_refusal(hass, fak
     await _setup(hass, entry)
     issue_id = f"upnp_disabled_{entry.entry_id}"
 
-    issue = ir.async_get(hass).async_get_issue("fritzbox_network", issue_id)
+    issue = ir.async_get(hass).async_get_issue("fritz_box_settings", issue_id)
     assert issue is not None and issue.is_fixable is False
     # the integration works on: the devices are there
     assert hass.states.get("sensor.fritz_network_devices_total") is not None
@@ -806,12 +806,12 @@ async def test_the_upnp_repair_goes_away_when_the_box_passes_the_status(hass, fa
     fake_client.upnp = False
     coordinator = await _setup(hass, entry)
     issue_id = f"upnp_disabled_{entry.entry_id}"
-    assert ir.async_get(hass).async_get_issue("fritzbox_network", issue_id) is not None
+    assert ir.async_get(hass).async_get_issue("fritz_box_settings", issue_id) is not None
 
     fake_client.upnp = True
     coordinator._polls = 120  # the box is asked again hourly
     await _poll(hass, coordinator)
-    assert ir.async_get(hass).async_get_issue("fritzbox_network", issue_id) is None
+    assert ir.async_get(hass).async_get_issue("fritz_box_settings", issue_id) is None
 
 
 async def test_a_box_that_does_not_say_has_no_upnp_repair_and_is_asked_hourly(
@@ -820,7 +820,7 @@ async def test_a_box_that_does_not_say_has_no_upnp_repair_and_is_asked_hourly(
     fake_client.upnp = None
     coordinator = await _setup(hass, entry)
     assert (
-        ir.async_get(hass).async_get_issue("fritzbox_network", f"upnp_disabled_{entry.entry_id}")
+        ir.async_get(hass).async_get_issue("fritz_box_settings", f"upnp_disabled_{entry.entry_id}")
         is None
     )
     reads = fake_client.upnp_reads
@@ -976,7 +976,7 @@ async def test_the_ports_come_with_the_device_they_lead_to(
     client = await hass_ws_client(hass)
 
     await client.send_json_auto_id(
-        {"type": "fritzbox_network/ports/list", "entry_id": entry.entry_id}
+        {"type": "fritz_box_settings/ports/list", "entry_id": entry.entry_id}
     )
     result = (await client.receive_json())["result"]["entries"]
 
@@ -1039,7 +1039,7 @@ async def test_the_ports_set_by_hand_come_with_the_ones_opened_by_upnp_without_d
     client = await hass_ws_client(hass)
 
     await client.send_json_auto_id(
-        {"type": "fritzbox_network/ports/list", "entry_id": entry.entry_id}
+        {"type": "fritz_box_settings/ports/list", "entry_id": entry.entry_id}
     )
     result = (await client.receive_json())["result"]
 
@@ -1062,7 +1062,7 @@ async def test_the_ports_say_where_the_web_interface_did_not_tell_the_ones_set_b
     client = await hass_ws_client(hass)
 
     await client.send_json_auto_id(
-        {"type": "fritzbox_network/ports/list", "entry_id": entry.entry_id}
+        {"type": "fritz_box_settings/ports/list", "entry_id": entry.entry_id}
     )
     result = (await client.receive_json())["result"]
 
@@ -1091,7 +1091,7 @@ async def test_the_routes_come_with_the_device_their_gateway_is(
     client = await hass_ws_client(hass)
 
     await client.send_json_auto_id(
-        {"type": "fritzbox_network/routes/list", "entry_id": entry.entry_id}
+        {"type": "fritz_box_settings/routes/list", "entry_id": entry.entry_id}
     )
     result = (await client.receive_json())["result"]["entries"]
 
@@ -1329,6 +1329,6 @@ async def test_the_installed_firmware_follows_the_mesh_after_an_update(hass, fak
     from homeassistant.helpers import device_registry as dr
 
     box = dr.async_get(hass).async_get_device_by_identifier(
-        ("fritzbox_network", coordinator.serial), entry.entry_id
+        ("fritz_box_settings", coordinator.serial), entry.entry_id
     )
     assert box.sw_version == "8.30"

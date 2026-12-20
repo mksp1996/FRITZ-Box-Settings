@@ -11,8 +11,8 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 import voluptuous as vol
 
-from custom_components.fritzbox_network.capture import KEY_CAPTURES
-from custom_components.fritzbox_network.const import DOMAIN
+from custom_components.fritz_box_settings.capture import KEY_CAPTURES
+from custom_components.fritz_box_settings.const import DOMAIN
 
 from .conftest import LAN, WLAN, FakeClient
 from .test_routes import _route
@@ -275,7 +275,7 @@ async def test_with_two_boxes_an_action_wants_to_know_which(
     for box in (fake_client, other):
         box.routes = [_route("10.8.0.0/24", "10.8.0.0", "255.255.255.0", "192.0.2.5", False)]
     with patch(
-        "custom_components.fritzbox_network.FritzNetworkClient",
+        "custom_components.fritz_box_settings.FritzNetworkClient",
         side_effect=lambda **kw: other if kw["host"] == "192.168.2.1" else fake_client,
     ):
         await _setup(hass, entry)

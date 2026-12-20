@@ -48,7 +48,7 @@ jobs:
           TAG: ${{ steps.version.outputs.tag }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          manifest=$(jq -r .version custom_components/fritzbox_network/manifest.json)
+          manifest=$(jq -r .version custom_components/fritz_box_settings/manifest.json)
           if [ "$manifest" != "$VERSION" ]; then
             echo "::error::Tag $TAG und manifest.json ($manifest) passen nicht zusammen."
             exit 1
@@ -124,5 +124,5 @@ jobs:
         run: |
           # HACS (zip_release) installs this asset; its download count is the
           # number shown in the HACS "Downloads" column.
-          (cd custom_components/fritzbox_network && zip -r -q "$GITHUB_WORKSPACE/fritzbox_network.zip" . -x "*__pycache__*" "*.pyc")
-          gh release upload "$TAG" "fritzbox_network.zip" --clobber
+          (cd custom_components/fritz_box_settings && zip -r -q "$GITHUB_WORKSPACE/fritz_box_settings.zip" . -x "*__pycache__*" "*.pyc")
+          gh release upload "$TAG" "fritz_box_settings.zip" --clobber

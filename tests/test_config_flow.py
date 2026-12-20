@@ -8,7 +8,7 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 import voluptuous_serialize
 
-from custom_components.fritzbox_network.const import DOMAIN
+from custom_components.fritz_box_settings.const import DOMAIN
 
 USER_INPUT = {"host": "192.168.178.1", "username": "user", "password": "secret"}
 

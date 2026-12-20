@@ -1,7 +1,7 @@
 /* The texts of the panel, German and English. */
 
 const en = {
-  title: "FRITZ!Box Cockpit",
+  title: "FRITZ-Box-Settings",
   live: "updated {n} s ago",
   liveShort: "{n} s ago",
   integration: "Integration",
@@ -654,7 +654,7 @@ const en = {
         triggerCustom: "Other value …",
         triggerValue: "Value",
         triggerValueHint: "The internal value, exactly, e.g. on",
-        triggerNumeric: "A number: for a threshold, make an automation with the action fritzbox_network.ring_save.",
+        triggerNumeric: "A number: for a threshold, make an automation with the action fritz_box_settings.ring_save.",
         triggerAfter: "Keep recording",
         triggerWindow: "The file holds about {before} s before and {after} s after.",
         afterNumber: "Enter whole seconds from 0 to {max}.",
@@ -1030,7 +1030,7 @@ const en = {
     filters: { all: "All", migrate: "Take over", conflict: "Conflicts", none: "No counterpart", skip: "Skipped" },
     filterLabel: "Filter",
     groups: { box: "Box", client: "Network devices" },
-    cols: { core: "FRITZ!Box Tools", ours: "FRITZ!Box Cockpit (today)", result: "Result" },
+    cols: { core: "FRITZ!Box Tools", ours: "FRITZ-Box-Settings (today)", result: "Result" },
     status: { migrate: "take over", conflict: "conflict", none: "no counterpart", skip: "skipped" },
     getsId: "is the new ID",
     keeps: "stays as it is",
@@ -1050,7 +1050,7 @@ const en = {
       none: "FRITZ!Box Tools is not set up.",
       noneHint: "There is nothing to take over.",
       other: "FRITZ!Box Tools is set up for another box.",
-      otherHint: "“{title}” does not belong to this box. If that box has its own setup of FRITZ!Box Cockpit, choose it at the top right and switch over there.",
+      otherHint: "“{title}” does not belong to this box. If that box has its own setup of FRITZ-Box-Settings, choose it at the top right and switch over there.",
     },
     banner: {
       label: "Note",
@@ -1977,7 +1977,7 @@ const en = {
 };
 
 const de = {
-  title: "FRITZ!Box Cockpit",
+  title: "FRITZ-Box-Settings",
   live: "aktualisiert vor {n} s",
   liveShort: "vor {n} s",
   integration: "Integration",
@@ -2630,7 +2630,7 @@ const de = {
         triggerCustom: "Anderer Wert …",
         triggerValue: "Wert",
         triggerValueHint: "Der interne Wert, exakt, z. B. on",
-        triggerNumeric: "Zahlenwert: Für eine Schwelle lege eine Automation mit der Aktion fritzbox_network.ring_save an.",
+        triggerNumeric: "Zahlenwert: Für eine Schwelle lege eine Automation mit der Aktion fritz_box_settings.ring_save an.",
         triggerAfter: "Danach noch aufzeichnen",
         triggerWindow: "Die Datei enthält etwa {before} s davor und {after} s danach.",
         afterNumber: "Gib ganze Sekunden von 0 bis {max} an.",
@@ -3006,7 +3006,7 @@ const de = {
     filters: { all: "Alle", migrate: "Übernehmen", conflict: "Konflikte", none: "Kein Gegenstück", skip: "Übersprungen" },
     filterLabel: "Filter",
     groups: { box: "Box", client: "Netzwerkgeräte" },
-    cols: { core: "FRITZ!Box Tools", ours: "FRITZ!Box Cockpit (heute)", result: "Ergebnis" },
+    cols: { core: "FRITZ!Box Tools", ours: "FRITZ-Box-Settings (heute)", result: "Ergebnis" },
     status: { migrate: "übernehmen", conflict: "Konflikt", none: "kein Gegenstück", skip: "übersprungen" },
     getsId: "ist die neue ID",
     keeps: "bleibt, wie sie ist",
@@ -3026,7 +3026,7 @@ const de = {
       none: "FRITZ!Box Tools ist nicht eingerichtet.",
       noneHint: "Es gibt nichts zu übernehmen.",
       other: "FRITZ!Box Tools ist für eine andere Box eingerichtet.",
-      otherHint: "„{title}“ gehört nicht zu dieser Box. Hat jene Box eine eigene Einrichtung von FRITZ!Box Cockpit, wähle sie oben rechts und steige dort um.",
+      otherHint: "„{title}“ gehört nicht zu dieser Box. Hat jene Box eine eigene Einrichtung von FRITZ-Box-Settings, wähle sie oben rechts und steige dort um.",
     },
     banner: {
       label: "Hinweis",

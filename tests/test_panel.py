@@ -4,11 +4,11 @@ from unittest.mock import AsyncMock, MagicMock
 
 from homeassistant.components import frontend, panel_custom
 
-from custom_components.fritzbox_network import panel
+from custom_components.fritz_box_settings import panel
 
 
 async def test_the_panel_is_registered_once_for_administrators(hass, monkeypatch):
-    hass.data[panel.KEY_BASE_URL] = "/fritzbox_network_static/abc12345"
+    hass.data[panel.KEY_BASE_URL] = "/fritz_box_settings_static/abc12345"
     register = AsyncMock()
     monkeypatch.setattr(panel_custom, "async_register_panel", register)
 
@@ -19,7 +19,7 @@ async def test_the_panel_is_registered_once_for_administrators(hass, monkeypatch
     assert kwargs["frontend_url_path"] == panel.PANEL_PATH
     assert kwargs["webcomponent_name"] == panel.PANEL_ELEMENT
     assert kwargs["require_admin"] is True
-    assert kwargs["module_url"] == "/fritzbox_network_static/abc12345/fritzbox-network-panel.js"
+    assert kwargs["module_url"] == "/fritz_box_settings_static/abc12345/fritzbox-network-panel.js"
 
     hass.data[frontend.DATA_PANELS] = {panel.PANEL_PATH: object()}
     await panel.async_ensure_panel(hass)
@@ -40,7 +40,7 @@ async def test_without_a_frontend_there_is_no_panel(hass, monkeypatch):
 async def test_the_panel_goes_with_the_last_box(hass, monkeypatch):
     remove = MagicMock()
     monkeypatch.setattr(frontend, "async_remove_panel", remove)
-    hass.data[panel.KEY_BASE_URL] = "/fritzbox_network_static/abc12345"
+    hass.data[panel.KEY_BASE_URL] = "/fritz_box_settings_static/abc12345"
 
     panel.async_drop_panel(hass)
     remove.assert_not_called()  # it was never shown

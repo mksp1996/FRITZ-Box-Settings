@@ -1,13 +1,13 @@
 {
-  "domain": "fritzbox_network",
-  "name": "FRITZ!Box Cockpit",
+  "domain": "fritz_box_settings",
+  "name": "FRITZ-Box-Settings",
   "after_dependencies": ["frontend", "http", "panel_custom"],
-  "codeowners": ["@bertel2020"],
+  "codeowners": ["@mksp1996"],
   "config_flow": true,
-  "documentation": "https://github.com/bertel2020/HA-fritzbox_network",
+  "documentation": "https://github.com/mksp1996/FRITZ-Box-Settings",
   "integration_type": "hub",
   "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/bertel2020/HA-fritzbox_network/issues",
+  "issue_tracker": "https://github.com/mksp1996/FRITZ-Box-Settings/issues",
   "loggers": ["fritzconnection"],
   "requirements": ["fritzconnection>=1.15.1", "aiooui>=0.1.9", "segno>=1.6.0"],
   "ssdp": [
@@ -15,5 +15,5 @@
       "st": "urn:schemas-upnp-org:device:fritzbox:1"
     }
   ],
-  "version": "1.25.2"
+  "version": "2.0.0"
 }

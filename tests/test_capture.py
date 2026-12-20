@@ -3,7 +3,7 @@
 from homeassistant.exceptions import ServiceValidationError
 import pytest
 
-from custom_components.fritzbox_network.const import DOMAIN
+from custom_components.fritz_box_settings.const import DOMAIN
 
 from .conftest import LAN
 
@@ -135,7 +135,7 @@ async def test_the_service_starts_a_capture(hass, fake_client, entry):
 async def test_the_connection_check_names_the_first_step_that_fails(
     hass, hass_ws_client, fake_client, entry, monkeypatch
 ):
-    from custom_components.fritzbox_network import connection_check
+    from custom_components.fritz_box_settings import connection_check
 
     async def fake(host, port):
         if host == "1.1.1.1":
@@ -172,7 +172,7 @@ async def test_the_event_log_of_the_box_can_be_read_by_group(
 async def test_the_course_of_the_connection_is_recorded_only_while_switched_on(
     hass, hass_ws_client, fake_client, entry, monkeypatch
 ):
-    from custom_components.fritzbox_network import latency
+    from custom_components.fritz_box_settings import latency
 
     async def fake_checks(host, port):
         return {
@@ -233,7 +233,7 @@ async def test_a_detection_claims_the_box_before_it_starts_and_lets_go_when_it_f
 
     import pytest
 
-    from custom_components.fritzbox_network import capture as capture_module
+    from custom_components.fritz_box_settings import capture as capture_module
 
     await _setup(hass, entry)
     manager = hass.data[capture_module.KEY_CAPTURES][entry.entry_id]
@@ -256,7 +256,7 @@ async def test_a_detection_claims_the_box_before_it_starts_and_lets_go_when_it_f
 async def test_the_file_of_a_running_capture_is_not_downloaded(hass, fake_client, entry):
     from unittest.mock import MagicMock
 
-    from custom_components.fritzbox_network import capture as capture_module
+    from custom_components.fritz_box_settings import capture as capture_module
 
     await _setup(hass, entry)
     manager = hass.data[capture_module.KEY_CAPTURES][entry.entry_id]
@@ -313,7 +313,7 @@ async def test_a_failed_capture_stays_in_the_list_until_dismissed(
 
 
 async def test_the_list_tells_packets_duration_reason_and_interface(hass, fake_client, entry):
-    from custom_components.fritzbox_network.capture import KEY_CAPTURES
+    from custom_components.fritz_box_settings.capture import KEY_CAPTURES
 
     def capture(interface, path, seconds, max_bytes, stop, progress, sink=None):
         path.write_bytes(HEADER + _packets([100, 101, 112.0]))
@@ -338,7 +338,7 @@ async def test_the_list_tells_packets_duration_reason_and_interface(hass, fake_c
 
 
 async def test_an_older_capture_without_details_is_counted_once(hass, fake_client, entry):
-    from custom_components.fritzbox_network.capture import KEY_CAPTURES
+    from custom_components.fritz_box_settings.capture import KEY_CAPTURES
 
     await _setup(hass, entry)
     manager = hass.data[KEY_CAPTURES][entry.entry_id]
@@ -356,7 +356,7 @@ async def test_pruning_keeps_the_newest_by_time_and_takes_the_details_along(
 ):
     import os
 
-    from custom_components.fritzbox_network.capture import KEEP_FILES, KEY_CAPTURES
+    from custom_components.fritz_box_settings.capture import KEEP_FILES, KEY_CAPTURES
 
     await _setup(hass, entry)
     manager = hass.data[KEY_CAPTURES][entry.entry_id]
@@ -382,7 +382,7 @@ async def test_pruning_keeps_the_newest_by_time_and_takes_the_details_along(
 
 
 async def test_deleting_a_capture_takes_its_details_along(hass, fake_client, entry):
-    from custom_components.fritzbox_network.capture import KEY_CAPTURES
+    from custom_components.fritz_box_settings.capture import KEY_CAPTURES
 
     await _setup(hass, entry)
     manager = hass.data[KEY_CAPTURES][entry.entry_id]
@@ -394,7 +394,7 @@ async def test_deleting_a_capture_takes_its_details_along(hass, fake_client, ent
 
 
 async def test_failures_are_kept_over_a_restart(hass, fake_client, entry):
-    from custom_components.fritzbox_network.capture import KEY_CAPTURES
+    from custom_components.fritz_box_settings.capture import KEY_CAPTURES
 
     await _setup(hass, entry)
     fake_client.fail_actions = True
@@ -455,8 +455,8 @@ async def test_a_filter_that_cannot_be_applied_is_refused(
 
 
 async def test_the_summary_names_both_ends_of_a_conversation(hass, fake_client, entry):
-    from custom_components.fritzbox_network import pcap
-    from custom_components.fritzbox_network.websocket_api import _namer
+    from custom_components.fritz_box_settings import pcap
+    from custom_components.fritz_box_settings.websocket_api import _namer
 
     await _setup(hass, entry)
     coordinator = entry.runtime_data

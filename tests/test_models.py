@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from custom_components.fritzbox_network.models import (
+from custom_components.fritz_box_settings.models import (
     Radio,
     _radios,
     is_private_mac,
@@ -221,7 +221,7 @@ def test_built_in_filter_profiles_are_named_after_their_type():
 
 
 def test_the_edit_form_of_a_device_says_whether_its_ip_is_fixed():
-    from custom_components.fritzbox_network.models import parse_ip_form
+    from custom_components.fritz_box_settings.models import parse_ip_form
 
     def form(fixed, editable=True):
         return {
@@ -237,7 +237,7 @@ def test_the_edit_form_of_a_device_says_whether_its_ip_is_fixed():
 
 
 def test_the_login_of_the_web_interface_answers_both_kinds_of_challenge():
-    from custom_components.fritzbox_network.api import web_login_response
+    from custom_components.fritz_box_settings.api import web_login_response
 
     assert web_login_response("1234567z", "äbc") == "1234567z-9e224a41eeefa284df7bb0f26c2913e2"
     answer = web_login_response("2$10000$aabbccdd$2000$11223344", "geheim")
@@ -252,7 +252,7 @@ def test_the_login_of_the_web_interface_answers_both_kinds_of_challenge():
 
 
 def test_the_event_log_is_read_with_its_groups_and_limited():
-    from custom_components.fritzbox_network.models import parse_device_log
+    from custom_components.fritz_box_settings.models import parse_device_log
 
     xml = (
         "<Root>"
@@ -269,7 +269,7 @@ def test_the_event_log_is_read_with_its_groups_and_limited():
 
 
 def test_the_capture_interfaces_are_read_from_the_page_without_the_buttons():
-    from custom_components.fritzbox_network.models import parse_capture_interfaces
+    from custom_components.fritz_box_settings.models import parse_capture_interfaces
 
     html = (
         "<table><tr><td>1. Internetverbindung</td><td>"
@@ -287,7 +287,7 @@ def test_the_capture_interfaces_are_read_from_the_page_without_the_buttons():
 
 
 def test_only_the_interfaces_worth_offering_are_kept_and_grouped():
-    from custom_components.fritzbox_network.capture import curate_interfaces
+    from custom_components.fritz_box_settings.capture import curate_interfaces
 
     found = [
         {"id": i, "label": i}
@@ -329,8 +329,8 @@ def test_only_the_interfaces_worth_offering_are_kept_and_grouped():
 def test_the_wifi_devices_of_the_mesh_are_listed_with_their_band():
     from pathlib import Path
 
-    from custom_components.fritzbox_network.capture import wifi_bands
-    from custom_components.fritzbox_network.models import parse_mesh
+    from custom_components.fritz_box_settings.capture import wifi_bands
+    from custom_components.fritz_box_settings.models import parse_mesh
 
     mesh = parse_mesh((Path(__file__).parent / "fixtures" / "mesh.json").read_text())
     wifi = {mac for mac, link in mesh.links.items() if link.link_type == "WLAN"}
@@ -352,7 +352,7 @@ def test_the_wifi_devices_of_the_mesh_are_listed_with_their_band():
 
 
 def test_the_band_of_a_wifi_interface_is_decided_by_the_devices_seen_on_it():
-    from custom_components.fritzbox_network.capture import count_bands, decide_band
+    from custom_components.fritz_box_settings.capture import count_bands, decide_band
 
     bands = {"m1": "5ghz", "m2": "5ghz", "m3": "2_4ghz"}
 
@@ -385,7 +385,7 @@ def test_the_radios_tell_network_name_width_security_and_the_guest_network():
 
 
 def test_the_md5_answer_is_refused_for_a_box_that_knows_the_new_login():
-    from custom_components.fritzbox_network.api import web_login_response
+    from custom_components.fritz_box_settings.api import web_login_response
 
     with pytest.raises(PermissionError):
         web_login_response("1234567z", "geheim", allow_md5=False)

@@ -5,9 +5,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from custom_components.fritzbox_network.models import parse_vpn
+from custom_components.fritz_box_settings.models import parse_vpn
 
-COMMAND = "fritzbox_network/subscribe_topology"
+COMMAND = "fritz_box_settings/subscribe_topology"
 PAGE = json.loads((Path(__file__).parent / "fixtures" / "vpn.json").read_text())
 
 
@@ -119,7 +119,7 @@ async def test_the_chart_data_is_not_pushed_but_served_on_request(
     assert all("sessions" not in (c["stats"] or {}) for c in event["event"]["vpn"])
 
     await client.send_json_auto_id(
-        {"type": "fritzbox_network/vpn/history", "entry_id": entry.entry_id}
+        {"type": "fritz_box_settings/vpn/history", "entry_id": entry.entry_id}
     )
     result = (await client.receive_json())["result"]
     assert set(result) == {c["key"] for c in event["event"]["vpn"]}
@@ -150,10 +150,10 @@ from unittest.mock import MagicMock  # noqa: E402
 from homeassistant.exceptions import HomeAssistantError  # noqa: E402
 import pytest  # noqa: E402
 
-from custom_components.fritzbox_network import coordinator as coordinator_module  # noqa: E402
-from custom_components.fritzbox_network.api import FritzNetworkClient  # noqa: E402
+from custom_components.fritz_box_settings import coordinator as coordinator_module  # noqa: E402
+from custom_components.fritz_box_settings.api import FritzNetworkClient  # noqa: E402
 
-SWITCH = "fritzbox_network/vpn/switch"
+SWITCH = "fritz_box_settings/vpn/switch"
 
 
 def _box(fake_client):
@@ -435,7 +435,7 @@ async def test_the_tidy_up_removes_the_entities_of_a_deleted_connection_only(
 
     del fake_client.vpn["data"]["init"]["boxConnections"]["connection2"]
     await coordinator.async_refresh()
-    await hass.services.async_call("fritzbox_network", "remove_unavailable_vpn", blocking=True)
+    await hass.services.async_call("fritz_box_settings", "remove_unavailable_vpn", blocking=True)
 
     left = _vpn_entries(hass, entry)
     assert len(left) == 12
@@ -447,7 +447,7 @@ async def test_the_tidy_up_does_nothing_while_the_box_tells_no_list(hass, fake_c
     coordinator = await _setup(hass, entry)
     coordinator.data.vpn = None
 
-    await hass.services.async_call("fritzbox_network", "remove_unavailable_vpn", blocking=True)
+    await hass.services.async_call("fritz_box_settings", "remove_unavailable_vpn", blocking=True)
 
     assert len(_vpn_entries(hass, entry)) == 16
 
@@ -455,16 +455,16 @@ async def test_the_tidy_up_does_nothing_while_the_box_tells_no_list(hass, fake_c
 async def test_the_connections_share_one_wireguard_device_behind_the_box(hass, fake_client, entry):
     from homeassistant.helpers import device_registry as dr, entity_registry as er
 
-    from custom_components.fritzbox_network import async_remove_config_entry_device
+    from custom_components.fritz_box_settings import async_remove_config_entry_device
 
     _box(fake_client)
     coordinator = await _setup(hass, entry)
 
     devices = dr.async_get(hass)
     vpn = devices.async_get_device_by_identifier(
-        ("fritzbox_network", "SERIAL1_vpn"), entry.entry_id
+        ("fritz_box_settings", "SERIAL1_vpn"), entry.entry_id
     )
-    box = devices.async_get_device_by_identifier(("fritzbox_network", "SERIAL1"), entry.entry_id)
+    box = devices.async_get_device_by_identifier(("fritz_box_settings", "SERIAL1"), entry.entry_id)
     assert vpn.name == "WireGuard VPN"
     assert vpn.via_device_id == box.id
     entities = er.async_entries_for_device(
@@ -492,15 +492,17 @@ async def test_the_tidy_up_takes_the_wireguard_device_when_no_connection_is_left
     # an empty list is believed after three polls
     for _ in range(3):
         await coordinator.async_refresh()
-    await hass.services.async_call("fritzbox_network", "remove_unavailable_vpn", blocking=True)
+    await hass.services.async_call("fritz_box_settings", "remove_unavailable_vpn", blocking=True)
 
     devices = dr.async_get(hass)
     assert (
-        devices.async_get_device_by_identifier(("fritzbox_network", "SERIAL1_vpn"), entry.entry_id)
+        devices.async_get_device_by_identifier(
+            ("fritz_box_settings", "SERIAL1_vpn"), entry.entry_id
+        )
         is None
     )
     assert (
-        devices.async_get_device_by_identifier(("fritzbox_network", "SERIAL1"), entry.entry_id)
+        devices.async_get_device_by_identifier(("fritz_box_settings", "SERIAL1"), entry.entry_id)
         is not None
     )
 
@@ -514,7 +516,7 @@ async def test_the_status_sensors_of_earlier_versions_are_removed_at_start(
     registry = er.async_get(hass)
     old = registry.async_get_or_create(
         "sensor",
-        "fritzbox_network",
+        "fritz_box_settings",
         "SERIAL1_vpn_status_Anna iPhone",
         config_entry=entry,
         suggested_object_id="vpn_anna_iphone_status",

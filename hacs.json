@@ -1,7 +1,7 @@
 {
-  "name": "FRITZ!Box Cockpit",
+  "name": "FRITZ-Box-Settings",
   "homeassistant": "2026.8.0",
   "render_readme": true,
   "zip_release": true,
-  "filename": "fritzbox_network.zip"
+  "filename": "fritz_box_settings.zip"
 }

@@ -1,4 +1,4 @@
-/* FRITZ!Box Cockpit panel: the whole network in the sidebar, for administrators. */
+/* FRITZ-Box-Settings panel: the whole network in the sidebar, for administrators. */
 
 import {
   formatBytes,
@@ -56,7 +56,7 @@ import { RESTART_POLL_MS, minSec, nextRestart, renderBoxPage, restarted } from "
 import { isLastNetwork, passwordRules, qrContent, randomPassword, renderWlan } from "./panel-wlan.js";
 import { bannerHidden, hasCore, hideBanner, renderBanner, renderMigrate } from "./panel-migrate.js";
 
-const MIGRATE_FAILED_KEY = "fritzbox_network_migrate_failed";
+const MIGRATE_FAILED_KEY = "fritz_box_settings_migrate_failed";
 
 /** The failed entities of the last take-over or undo, as kept for this tab. */
 function restoreMigrateFailed() {
@@ -77,15 +77,15 @@ import { PhoneMethods } from "./panel-phone-methods.js";
 import { captureProgress, renderOverview } from "./panel-overview.js";
 import { paletteEntries, paletteItem, paletteMove, renderPalette, renderPaletteList, searchPalette } from "./panel-palette.js";
 
-const DOMAIN = "fritzbox_network";
+const DOMAIN = "fritz_box_settings";
 const BOX_KEY = `${DOMAIN}_panel_box`;
 const VIEW_KEY = `${DOMAIN}_panel_view`;
 const HISTORY_REFRESH_MS = 300000;
 // the overview reads the box, the routes and the port forwardings at most this often by itself
 const OVERVIEW_REFRESH_MS = 300000;
 const VPN_HISTORY_REFRESH_MS = 60000;
-const PAGE_KEY = "fritzbox_network_page_size";
-const PHONE_HIDDEN_KEY = "fritzbox_network_phone_hidden";
+const PAGE_KEY = "fritz_box_settings_page_size";
+const PHONE_HIDDEN_KEY = "fritz_box_settings_phone_hidden";
 const VIEWS = ["list", "map"];
 
 function remembered() {

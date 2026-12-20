@@ -8,8 +8,8 @@ import pytest
 import requests
 from requests.auth import HTTPDigestAuth
 
-from custom_components.fritzbox_network import connection_check
-from custom_components.fritzbox_network.api import FritzNetworkClient
+from custom_components.fritz_box_settings import connection_check
+from custom_components.fritz_box_settings.api import FritzNetworkClient
 
 
 def _client(tls: bool = False) -> FritzNetworkClient:
@@ -61,7 +61,8 @@ def test_capture_interfaces_are_read_from_the_capture_page():
     client._new_connection = lambda: connection
 
     with patch(
-        "custom_components.fritzbox_network.api.parse_capture_interfaces", return_value=[{"a": "b"}]
+        "custom_components.fritz_box_settings.api.parse_capture_interfaces",
+        return_value=[{"a": "b"}],
     ):
         assert client.get_capture_interfaces() == [{"a": "b"}]
     connection.close.assert_called_once()
@@ -92,7 +93,7 @@ def test_a_dropped_session_is_renewed_for_the_capture_interfaces(status):
     client._new_connection = lambda: connection
 
     with patch(
-        "custom_components.fritzbox_network.api.parse_capture_interfaces",
+        "custom_components.fritz_box_settings.api.parse_capture_interfaces",
         side_effect=[[], [{"a": "b"}]] if status == 200 else [[{"a": "b"}]],
     ):
         assert client.get_capture_interfaces() == [{"a": "b"}]
@@ -333,7 +334,7 @@ def test_an_answer_that_is_no_json_is_an_error_after_the_second_try():
 
 
 def test_cpu_load_and_ram_are_read_from_the_newest_value_of_the_energy_monitor_page():
-    from custom_components.fritzbox_network.api import parse_utilization
+    from custom_components.fritz_box_settings.api import parse_utilization
 
     page = {
         "data": {

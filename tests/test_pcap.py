@@ -4,7 +4,7 @@ import struct
 
 import pytest
 
-from custom_components.fritzbox_network import pcap
+from custom_components.fritz_box_settings import pcap
 
 A = bytes.fromhex("aabbccddee01")
 B = bytes.fromhex("aabbccddee02")
