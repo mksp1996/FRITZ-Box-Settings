@@ -86,7 +86,7 @@ test("the overview adds a GPON tile with optical power and negotiated rates when
     id: "gpon", href: "#/gpon", label: "GPON / Glasfaser", value: "-18,4", unit: "dBm",
     sub: "TX 2,1 dBm · ↓ 2,5 Gbit/s · ↑ 1 Gbit/s", tone: "", bar: 23,
   });
-  assert.match(overview.renderOverview(state, { t, now: NOW, language: "de", gpon }), /class="stile t-gpon" href="#\\/gpon"/);
+  assert.ok(overview.renderOverview(state, { t, now: NOW, language: "de", gpon }).includes('class="stile t-gpon" href="#/gpon"'));
   assert.equal(overview.overviewTiles(state, t, { now: NOW, language: "de" }).some((item) => item.id === "gpon"), false);
 });
 
