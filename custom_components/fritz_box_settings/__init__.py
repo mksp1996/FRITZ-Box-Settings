@@ -48,6 +48,7 @@ from .capture import (
 )
 from .connection_check import box_port
 from .const import (
+    CONF_ENABLE_GPON,
     CONF_HIDDEN_MACS,
     CONF_REPEATER_LOGINS,
     CONF_STALE_REPAIR,
@@ -192,7 +193,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: FritzNetworkConfigEntry)
 
     # GPON telemetry is opt-in: many FRITZ!Box models do not expose WANFiber,
     # and probing it during every setup would create needless network traffic.
-    if entry.options.get("enable_gpon", False):
+    if entry.options.get(CONF_ENABLE_GPON, False):
         gpon_coordinator = GponCoordinator(hass, entry)
         coordinator.gpon = gpon_coordinator
         try:
